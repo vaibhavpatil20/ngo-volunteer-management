@@ -18,5 +18,10 @@
   "searchVolunteersPlaceholder": "Search volunteers by name, city, or skill...",
   "attendanceHeading": "Attendance & Activity Updates",
   "eventsHeading": "Upcoming Events & Assigned Volunteers",
-  "donationsLedgerHeading": "Donation Records"
+  "donationsLedgerHeading": "Donation Records",
+  "volunteerDashboardTitle": "Volunteer Dashboard",
+  "volProfileHeading": "My Volunteer Profile",
+  "volSkillSearchHeading": "Skill-Based NGO & Event Recommendations",
+  "volAttendanceHeading": "My Event Attendance",
+  "volActivityChartHeading": "Participation & Activity Graph"
 }

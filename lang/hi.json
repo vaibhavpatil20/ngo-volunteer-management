@@ -18,5 +18,10 @@
   "searchVolunteersPlaceholder": "नाम, शहर या कौशल से स्वयंसेवक खोजें...",
   "attendanceHeading": "उपस्थिति और गतिविधि अपडेट",
   "eventsHeading": "आगामी कार्यक्रम और स्वयंसेवक",
-  "donationsLedgerHeading": "दान विवरण"
+  "donationsLedgerHeading": "दान विवरण",
+  "volunteerDashboardTitle": "स्वयंसेवक डैशबोर्ड",
+  "volProfileHeading": "मेरी प्रोफ़ाइल",
+  "volSkillSearchHeading": "कौशल आधारित एनजीओ और कार्यक्रम सुझाव",
+  "volAttendanceHeading": "मेरी कार्यक्रम उपस्थिति",
+  "volActivityChartHeading": "भागीदारी और गतिविधि ग्राफ़"
 }

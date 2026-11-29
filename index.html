@@ -91,8 +91,88 @@
     </div>
   </div>
 
+  <!-- Volunteer Login / First-Time Sign-Up Modal -->
+  <div id="volunteerModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 420px;">
+      <div style="display: flex; gap: 8px; margin-bottom: 14px;">
+        <button type="button" id="showVolLoginTab">Login</button>
+        <button type="button" id="showVolSignupTab" class="btn-secondary">First-Time Sign Up</button>
+      </div>
+
+      <!-- Existing Volunteer Login -->
+      <form id="volLoginForm">
+        <label for="volLoginEmail">Email (Demo: ananya@example.com)</label>
+        <input type="email" id="volLoginEmail" required />
+
+        <label for="volLoginPassword">Password (Demo: pass123)</label>
+        <input type="password" id="volLoginPassword" required />
+
+        <p id="volLoginError" class="error-text"></p>
+        <div class="modal-actions">
+          <button type="submit">Login</button>
+          <button type="button" class="btn-secondary closeVolModal">Cancel</button>
+        </div>
+      </form>
+
+      <!-- New Volunteer Registration -->
+      <form id="volSignupForm" style="display: none;">
+        <label for="regName">Full Name</label>
+        <input type="text" id="regName" required />
+
+        <label for="regEmail">Email</label>
+        <input type="email" id="regEmail" required />
+
+        <label for="regPassword">Create Password</label>
+        <input type="password" id="regPassword" required />
+
+        <label for="regPhone">Phone Number</label>
+        <input type="tel" id="regPhone" required />
+
+        <label for="regCity">City</label>
+        <input type="text" id="regCity" required />
+
+        <label for="regSkills">Skills (comma separated, e.g., Teaching, First Aid, Design)</label>
+        <input type="text" id="regSkills" placeholder="Teaching, Event Management" required />
+
+        <p id="volSignupError" class="error-text"></p>
+        <div class="modal-actions">
+          <button type="submit">Create Account</button>
+          <button type="button" class="btn-secondary closeVolModal">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="js/i18n.js"></script>
   <script>
+    // Ensure sample volunteers exist with passwords for demo login
+    if (!localStorage.getItem("ngo_volunteers")) {
+      localStorage.setItem("ngo_volunteers", JSON.stringify([
+        {
+          id: "v1",
+          name: "Ananya Rao",
+          email: "ananya@example.com",
+          password: "pass123",
+          phone: "9876543210",
+          city: "Bengaluru",
+          skills: ["Teaching", "Public Speaking"],
+          participated: ["Weekend Literacy Drive"],
+          latestUpdate: "Completed 4 hours tutoring primary students."
+        },
+        {
+          id: "v2",
+          name: "Rohan Sharma",
+          email: "rohan@example.com",
+          password: "pass123",
+          phone: "9123456780",
+          city: "Mysuru",
+          skills: ["First Aid", "Event Management"],
+          participated: ["Rural Health Camp"],
+          latestUpdate: "Managed patient registration desk."
+        }
+      ]));
+    }
+
     // Admin Modal Logic
     const adminBtn = document.getElementById("adminBtn");
     const adminModal = document.getElementById("adminModal");
@@ -118,6 +198,90 @@
       } else {
         adminError.textContent = "Incorrect admin password.";
       }
+    });
+
+    // Volunteer Modal & Tab Switching
+    const volunteerModal = document.getElementById("volunteerModal");
+    const volLoginForm = document.getElementById("volLoginForm");
+    const volSignupForm = document.getElementById("volSignupForm");
+    const showVolLoginTab = document.getElementById("showVolLoginTab");
+    const showVolSignupTab = document.getElementById("showVolSignupTab");
+
+    document.getElementById("volunteerBtn").addEventListener("click", () => {
+      volunteerModal.style.display = "flex";
+    });
+
+    document.querySelectorAll(".closeVolModal").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        volunteerModal.style.display = "none";
+      });
+    });
+
+    showVolLoginTab.addEventListener("click", () => {
+      volLoginForm.style.display = "block";
+      volSignupForm.style.display = "none";
+      showVolLoginTab.classList.remove("btn-secondary");
+      showVolSignupTab.classList.add("btn-secondary");
+    });
+
+    showVolSignupTab.addEventListener("click", () => {
+      volLoginForm.style.display = "none";
+      volSignupForm.style.display = "block";
+      showVolSignupTab.classList.remove("btn-secondary");
+      showVolLoginTab.classList.add("btn-secondary");
+    });
+
+    // Existing Volunteer Login Submit
+    volLoginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("volLoginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("volLoginPassword").value;
+      const volunteers = JSON.parse(localStorage.getItem("ngo_volunteers") || "[]");
+
+      const user = volunteers.find(
+        (v) => v.email.toLowerCase() === email && (v.password || "pass123") === password
+      );
+
+      if (user) {
+        sessionStorage.setItem("loggedInVolunteerEmail", user.email);
+        window.location.href = "volunteer-dashboard.html";
+      } else {
+        document.getElementById("volLoginError").textContent = "Invalid email or password.";
+      }
+    });
+
+    // First-Time Volunteer Sign-Up Submit
+    volSignupForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const volunteers = JSON.parse(localStorage.getItem("ngo_volunteers") || "[]");
+
+      if (volunteers.some((v) => v.email.toLowerCase() === email)) {
+        document.getElementById("volSignupError").textContent = "Email already registered. Please log in.";
+        return;
+      }
+
+      const skillsArray = document.getElementById("regSkills").value
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const newVolunteer = {
+        id: "v" + Date.now(),
+        name: document.getElementById("regName").value.trim(),
+        email,
+        password: document.getElementById("regPassword").value,
+        phone: document.getElementById("regPhone").value.trim(),
+        city: document.getElementById("regCity").value.trim(),
+        skills: skillsArray,
+        participated: [],
+        latestUpdate: "Newly registered volunteer"
+      };
+
+      volunteers.push(newVolunteer);
+      localStorage.setItem("ngo_volunteers", JSON.stringify(volunteers));
+      sessionStorage.setItem("loggedInVolunteerEmail", newVolunteer.email);
+      window.location.href = "volunteer-dashboard.html";
     });
 
     // Save Donation Details to localStorage

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="volunteerDashboardTitle">Volunteer Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header>
+    <h1 data-i18n="volunteerDashboardTitle">Volunteer Dashboard</h1>
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <select id="langSelect" aria-label="Language Selector">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="kn">ಕನ್ನಡ</option>
+      </select>
+      <button id="volLogoutBtn" class="btn-secondary" data-i18n="logoutBtn">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. Personal Details & Activity Chart -->
+    <div class="grid-two" style="margin-bottom: 24px;">
+      <section class="card">
+        <h2 data-i18n="volProfileHeading">My Volunteer Profile</h2>
+        <div id="volunteerProfileDetails"></div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="volActivityChartHeading">Participation &amp; Activity Graph</h2>
+        <canvas id="activityChart" height="200"></canvas>
+      </section>
+    </div>
+
+    <!-- 2. Skill Search Bar -> Recommended NGOs & Upcoming Events -->
+    <section class="section-block">
+      <h2 data-i18n="volSkillSearchHeading">Skill-Based NGO &amp; Event Recommendations</h2>
+      <input
+        type="text"
+        id="skillSearchInput"
+        class="search-bar"
+        placeholder="Type a skill (e.g., Teaching, First Aid, Environment, Event Management)..."
+      />
+
+      <div class="grid-two">
+        <div>
+          <h3 style="margin-bottom: 10px; font-size: 16px;">Recommended NGOs</h3>
+          <div id="recommendedNgosList"></div>
+        </div>
+        <div>
+          <h3 style="margin-bottom: 10px; font-size: 16px;">Recommended Upcoming Events</h3>
+          <div id="recommendedEventsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Volunteer Attendance for Particular Events -->
+    <section class="section-block">
+      <h2 data-i18n="volAttendanceHeading">My Event Attendance</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Event Name</th>
+              <th>Status</th>
+              <th>Activity Remark</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="myAttendanceTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/volunteer.js"></script>
+</body>
+</html>
