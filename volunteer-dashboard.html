@@ -6,6 +6,7 @@
   <title data-i18n="volunteerDashboardTitle">Volunteer Dashboard</title>
   <link rel="stylesheet" href="css/style.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
   <header>
@@ -21,11 +22,14 @@
   </header>
 
   <main class="container">
-    <!-- 1. Personal Details & Activity Chart -->
+    <!-- 1. Personal Details, Certificate Download & Activity Chart -->
     <div class="grid-two" style="margin-bottom: 24px;">
       <section class="card">
         <h2 data-i18n="volProfileHeading">My Volunteer Profile</h2>
         <div id="volunteerProfileDetails"></div>
+        <button id="downloadCertBtn" style="margin-top: 14px; width: 100%;">
+          Download Contribution Certificate (PDF)
+        </button>
       </section>
 
       <section class="card">
@@ -34,7 +38,7 @@
       </section>
     </div>
 
-    <!-- 2. Skill Search Bar -> Recommended NGOs & Upcoming Events -->
+    <!-- 2. Skill Search Bar -> Recommended NGOs & Upcoming Events (with Urgent Badges) -->
     <section class="section-block">
       <h2 data-i18n="volSkillSearchHeading">Skill-Based NGO &amp; Event Recommendations</h2>
       <input
@@ -56,9 +60,19 @@
       </div>
     </section>
 
-    <!-- 3. Volunteer Attendance for Particular Events -->
+    <!-- 3. QR / Event Code Self Check-In & Attendance Table -->
     <section class="section-block">
-      <h2 data-i18n="volAttendanceHeading">My Event Attendance</h2>
+      <h2 data-i18n="volAttendanceHeading">My Event Attendance &amp; QR Check-In</h2>
+      <form id="qrCheckInForm" class="checkin-bar">
+        <input
+          type="text"
+          id="checkInCodeInput"
+          placeholder="Enter Event Check-In Code (e.g., CHK-LAKECL-2026)"
+          required
+        />
+        <button type="submit">Verify Check-In</button>
+      </form>
+
       <div class="table-wrapper">
         <table>
           <thead>

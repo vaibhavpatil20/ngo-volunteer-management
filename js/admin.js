@@ -114,9 +114,11 @@ function renderAttendance() {
 function renderEvents() {
   const events = JSON.parse(localStorage.getItem("ngo_events") || "[]");
   const tbody = document.getElementById("eventsTableBody");
+  const qrSelect = document.getElementById("qrEventSelect");
   tbody.innerHTML = "";
+  if (qrSelect) qrSelect.innerHTML = "";
 
-  events.forEach((ev) => {
+  events.forEach((ev, index) => {
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td><strong>${ev.title}</strong></td>
@@ -125,6 +127,36 @@ function renderEvents() {
       <td>${ev.volunteers}</td>
     `;
     tbody.appendChild(tr);
+
+    if (qrSelect) {
+      const opt = document.createElement("option");
+      opt.value = ev.title;
+      opt.textContent = `${ev.title} (${ev.date})`;
+      qrSelect.appendChild(opt);
+    }
+  });
+}
+
+const generateQrBtn = document.getElementById("generateQrBtn");
+if (generateQrBtn) {
+  generateQrBtn.addEventListener("click", () => {
+    const selectedEvent = document.getElementById("qrEventSelect").value;
+    if (!selectedEvent) return;
+
+    const code = "CHK-" + selectedEvent.replace(/[^A-Za-z0-9]/g, "").slice(0, 6).toUpperCase() + "-2026";
+    const qrBox = document.getElementById("qrPreviewBox");
+    const qrContainer = document.getElementById("qrCodeCanvas");
+
+    qrContainer.innerHTML = "";
+    new QRCode(qrContainer, {
+      text: JSON.stringify({ event: selectedEvent, checkInCode: code }),
+      width: 110,
+      height: 110
+    });
+
+    document.getElementById("qrEventLabel").textContent = selectedEvent;
+    document.getElementById("qrEventCode").textContent = code;
+    qrBox.style.display = "flex";
   });
 }
 

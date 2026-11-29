@@ -102,3 +102,42 @@ th {
   font-size: 13px;
   margin-top: 8px;
 }
+.urgent-badge {
+  display: inline-block;
+  background-color: #d00000;
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 0.4px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.qr-preview-box {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px dashed #2d6a4f;
+  border-radius: 8px;
+  background-color: #f8fbf9;
+  display: none;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.checkin-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.checkin-bar input {
+  flex: 1;
+  min-width: 200px;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}

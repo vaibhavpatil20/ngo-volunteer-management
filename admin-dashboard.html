@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title data-i18n="adminDashboardTitle">Admin Control Panel</title>
   <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
   <header>
@@ -98,6 +99,21 @@
           </thead>
           <tbody id="eventsTableBody"></tbody>
         </table>
+      </div>
+      <div style="margin-top: 18px; border-top: 1px solid #eee; padding-top: 14px;">
+        <h3 style="font-size: 16px; color: #1b4332; margin-bottom: 8px;">Generate Event QR Check-In Pass</h3>
+        <div class="inline-form" style="margin-bottom: 0;">
+          <select id="qrEventSelect"></select>
+          <button type="button" id="generateQrBtn">Generate Check-In QR</button>
+        </div>
+        <div id="qrPreviewBox" class="qr-preview-box">
+          <div id="qrCodeCanvas"></div>
+          <div>
+            <p><strong id="qrEventLabel"></strong></p>
+            <p style="font-size: 14px; margin-top: 4px;">Check-In Code: <code id="qrEventCode" style="background:#e9f5ee;padding:2px 6px;border-radius:4px;font-weight:bold;"></code></p>
+            <p style="font-size: 13px; color: #555; margin-top: 4px;">Volunteers can scan this QR or enter the code on their dashboard to mark attendance automatically.</p>
+          </div>
+        </div>
       </div>
     </section>
 
