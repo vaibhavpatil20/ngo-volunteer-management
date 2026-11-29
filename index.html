@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="appTitle">NGO Volunteer & Donation Portal</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header>
+    <h1 data-i18n="appTitle">NGO Volunteer & Donation Portal</h1>
+    <select id="langSelect" aria-label="Language Selector">
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+      <option value="kn">ಕನ್ನಡ</option>
+    </select>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p data-i18n="heroSubtitle">
+        Join local NGOs, track your impact, or donate directly with full transparency.
+      </p>
+      <div class="role-buttons">
+        <button id="volunteerBtn" data-i18n="volunteerLoginBtn">Volunteer Login / Sign Up</button>
+        <button id="adminBtn" data-i18n="adminLoginBtn">Admin Login</button>
+      </div>
+    </section>
+
+    <div class="grid-two">
+      <section class="card">
+        <h2 data-i18n="ngosHeading">Partner NGOs</h2>
+        <div class="ngo-item">
+          <strong>Asha Education Foundation</strong>
+          <p>Teaching &amp; literacy drives</p>
+        </div>
+        <div class="ngo-item">
+          <strong>Green Earth Initiative</strong>
+          <p>Tree plantation &amp; lake cleanup</p>
+        </div>
+        <div class="ngo-item">
+          <strong>CareHands Health Trust</strong>
+          <p>Medical camps &amp; first aid</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="donateHeading">Make a Donation</h2>
+        <form id="donationForm">
+          <label for="donorName" data-i18n="donorNameLabel">Full Name</label>
+          <input type="text" id="donorName" required />
+
+          <label for="donorEmail" data-i18n="donorEmailLabel">Email</label>
+          <input type="email" id="donorEmail" required />
+
+          <label for="donorPhone" data-i18n="donorPhoneLabel">Phone Number</label>
+          <input type="tel" id="donorPhone" required />
+
+          <label for="donorAddress" data-i18n="donorAddressLabel">Address / City</label>
+          <input type="text" id="donorAddress" required />
+
+          <label for="donorNgo" data-i18n="donorNgoLabel">Select NGO</label>
+          <select id="donorNgo">
+            <option value="Asha Education Foundation">Asha Education Foundation</option>
+            <option value="Green Earth Initiative">Green Earth Initiative</option>
+            <option value="CareHands Health Trust">CareHands Health Trust</option>
+          </select>
+
+          <label for="donorAmount" data-i18n="donorAmountLabel">Amount (INR)</label>
+          <input type="number" id="donorAmount" min="1" required />
+
+          <button type="submit" data-i18n="donateSubmitBtn">Submit Donation</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- Admin Password Modal -->
+  <div id="adminModal" class="modal-overlay">
+    <div class="modal-box">
+      <h2 data-i18n="adminLoginBtn">Admin Login</h2>
+      <form id="adminLoginForm">
+        <label for="adminPassword">Password (Demo: admin123)</label>
+        <input type="password" id="adminPassword" required />
+        <p id="adminError" class="error-text"></p>
+        <div class="modal-actions">
+          <button type="submit">Login</button>
+          <button type="button" id="closeAdminModal" class="btn-secondary">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script>
+    // Admin Modal Logic
+    const adminBtn = document.getElementById("adminBtn");
+    const adminModal = document.getElementById("adminModal");
+    const closeAdminModal = document.getElementById("closeAdminModal");
+    const adminLoginForm = document.getElementById("adminLoginForm");
+    const adminError = document.getElementById("adminError");
+
+    adminBtn.addEventListener("click", () => {
+      adminModal.style.display = "flex";
+      adminError.textContent = "";
+    });
+
+    closeAdminModal.addEventListener("click", () => {
+      adminModal.style.display = "none";
+    });
+
+    adminLoginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pass = document.getElementById("adminPassword").value;
+      if (pass === "admin123") {
+        sessionStorage.setItem("isAdminAuthenticated", "true");
+        window.location.href = "admin-dashboard.html";
+      } else {
+        adminError.textContent = "Incorrect admin password.";
+      }
+    });
+
+    // Save Donation Details to localStorage
+    document.getElementById("donationForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const donations = JSON.parse(localStorage.getItem("ngo_donations") || "[]");
+      donations.push({
+        name: document.getElementById("donorName").value,
+        email: document.getElementById("donorEmail").value,
+        phone: document.getElementById("donorPhone").value,
+        address: document.getElementById("donorAddress").value,
+        ngo: document.getElementById("donorNgo").value,
+        amount: document.getElementById("donorAmount").value,
+        date: new Date().toLocaleDateString()
+      });
+      localStorage.setItem("ngo_donations", JSON.stringify(donations));
+      alert("Thank you! Your donation details have been recorded.");
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>

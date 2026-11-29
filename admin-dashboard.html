@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="adminDashboardTitle">Admin Control Panel</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header>
+    <h1 data-i18n="adminDashboardTitle">Admin Control Panel</h1>
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <select id="langSelect" aria-label="Language Selector">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="kn">ಕನ್ನಡ</option>
+      </select>
+      <button id="logoutBtn" class="btn-secondary" data-i18n="logoutBtn">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. Signed-up Volunteers + Search Bar -->
+    <section class="section-block">
+      <h2 data-i18n="volunteerDirectoryHeading">Registered Volunteers</h2>
+      <input
+        type="text"
+        id="volunteerSearch"
+        class="search-bar"
+        data-i18n-placeholder="searchVolunteersPlaceholder"
+        placeholder="Search volunteers by name, city, or skill..."
+      />
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email &amp; Phone</th>
+              <th>City</th>
+              <th>Skills</th>
+              <th>Events Participated</th>
+              <th>Recent Update</th>
+            </tr>
+          </thead>
+          <tbody id="volunteerTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. Attendance System & Volunteer Updates -->
+    <section class="section-block">
+      <h2 data-i18n="attendanceHeading">Attendance &amp; Activity Updates</h2>
+      <form id="attendanceForm" class="inline-form">
+        <select id="attVolunteerSelect" required></select>
+        <input type="text" id="attEventName" placeholder="Event Name" required />
+        <select id="attStatus">
+          <option value="Present">Present</option>
+          <option value="Absent">Absent</option>
+        </select>
+        <input type="text" id="attUpdateNote" placeholder="Activity update / remark" required />
+        <button type="submit">Record Attendance &amp; Update</button>
+      </form>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Volunteer</th>
+              <th>Event</th>
+              <th>Status</th>
+              <th>Activity Update</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Upcoming Events & Assigned Volunteers -->
+    <section class="section-block">
+      <h2 data-i18n="eventsHeading">Upcoming Events &amp; Assigned Volunteers</h2>
+      <form id="eventForm" class="inline-form">
+        <input type="text" id="eventTitle" placeholder="Event Title" required />
+        <input type="text" id="eventNgo" placeholder="Host NGO" required />
+        <input type="date" id="eventDate" required />
+        <input type="text" id="eventVolunteers" placeholder="Assigned Volunteer Names (comma separated)" required />
+        <button type="submit">Add Upcoming Event</button>
+      </form>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>NGO</th>
+              <th>Date</th>
+              <th>Assigned Volunteers</th>
+            </tr>
+          </thead>
+          <tbody id="eventsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Donation Details Ledger -->
+    <section class="section-block">
+      <h2 data-i18n="donationsLedgerHeading">Donation Records</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Donor Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Address</th>
+              <th>NGO</th>
+              <th>Amount (₹)</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="donationsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
