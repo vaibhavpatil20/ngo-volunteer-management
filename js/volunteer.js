@@ -17,7 +17,6 @@ if (!currentVolunteer) {
   window.location.href = "index.html";
 }
 
-// NGO Catalog with Urgent Need flags
 const ngoCatalog = [
   {
     name: "Asha Education Foundation",
@@ -70,7 +69,7 @@ function getAllUpcomingEvents() {
       urgent: true
     },
     {
-      title: "Bellandur Lake Cleanup & Campaign",
+      title: "Lake Cleanup & Sapling Drive",
       ngo: "Green Earth Initiative",
       date: "2026-12-18",
       skillsNeeded: ["environment", "social media", "photography", "event management"],
@@ -81,7 +80,6 @@ function getAllUpcomingEvents() {
   return [...adminEvents, ...defaultEvents];
 }
 
-// 1. Render Profile Details
 function renderProfile() {
   const container = document.getElementById("volunteerProfileDetails");
   const skillBadges = currentVolunteer.skills
@@ -99,7 +97,6 @@ function renderProfile() {
   `;
 }
 
-// 2. Automated PDF Contribution Certificate
 document.getElementById("downloadCertBtn").addEventListener("click", () => {
   if (currentVolunteer.participated.length === 0) {
     alert("Participate in or apply to at least one event to unlock your Contribution Certificate!");
@@ -109,28 +106,27 @@ document.getElementById("downloadCertBtn").addEventListener("click", () => {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: "landscape" });
 
-  // Border
-  doc.setDrawColor(27, 67, 50);
+  doc.setDrawColor(110, 44, 54);
   doc.setLineWidth(3);
   doc.rect(12, 12, 273, 186);
 
   doc.setFontSize(26);
-  doc.setTextColor(27, 67, 50);
+  doc.setTextColor(110, 44, 54);
   doc.text("CERTIFICATE OF VOLUNTEER CONTRIBUTION", 148.5, 45, { align: "center" });
 
   doc.setFontSize(14);
-  doc.setTextColor(60, 60, 60);
+  doc.setTextColor(90, 70, 74);
   doc.text("This certificate is proudly presented to", 148.5, 68, { align: "center" });
 
   doc.setFontSize(24);
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(58, 36, 40);
   doc.text(currentVolunteer.name, 148.5, 86, { align: "center" });
 
   doc.setFontSize(13);
-  doc.setTextColor(60, 60, 60);
+  doc.setTextColor(90, 70, 74);
   const eventsText = currentVolunteer.participated.join(", ");
   doc.text(
-    `In recognition of dedicated community service and active participation in:`,
+    "In recognition of dedicated community service and active participation in:",
     148.5,
     106,
     { align: "center" }
@@ -146,7 +142,6 @@ document.getElementById("downloadCertBtn").addEventListener("click", () => {
   doc.save(`${currentVolunteer.name.replace(/\s+/g, "_")}_Volunteer_Certificate.pdf`);
 });
 
-// 3. Render Skill-Based NGO & Event Recommendations (with Urgent Need Badges)
 function renderRecommendations(searchQuery = "") {
   const query = searchQuery.trim().toLowerCase();
   const activeSkills = query
@@ -171,14 +166,14 @@ function renderRecommendations(searchQuery = "") {
         <div class="ngo-item">
           <strong>${ngo.name}</strong>
           ${ngo.urgent ? `<span class="urgent-badge">URGENT NEED</span>` : ""}
-          <p style="font-size: 13px; color: #555;">${ngo.focus}</p>
+          <p style="font-size: 13px; color: var(--text-taupe);">${ngo.focus}</p>
           <div style="margin-top: 4px;">
             ${ngo.skillsNeeded.map((s) => `<span class="skill-badge">${s}</span>`).join(" ")}
           </div>
         </div>`
         )
         .join("")
-    : `<p style="font-size: 14px; color: #666;">No matching NGOs found for "${searchQuery}".</p>`;
+    : `<p style="font-size: 14px; color: var(--text-taupe);">No matching NGOs found for "${searchQuery}".</p>`;
 
   const allEvents = getAllUpcomingEvents();
   const matchedEvents = allEvents.filter(
@@ -196,14 +191,14 @@ function renderRecommendations(searchQuery = "") {
         <div class="ngo-item">
           <strong>${ev.title}</strong>
           ${ev.urgent ? `<span class="urgent-badge">URGENT</span>` : ""}
-          <p style="font-size: 13px; color: #555;">${ev.ngo} &bull; Date: ${ev.date}</p>
-          <button style="margin-top: 6px; padding: 5px 10px; font-size: 12px;" onclick="applyForEvent('${ev.title}')">
+          <p style="font-size: 13px; color: var(--text-taupe);">${ev.ngo} &bull; Date: ${ev.date}</p>
+          <button style="margin-top: 8px; padding: 6px 14px; font-size: 12px;" onclick="applyForEvent('${ev.title}')">
             Apply to Volunteer
           </button>
         </div>`
         )
         .join("")
-    : `<p style="font-size: 14px; color: #666;">No upcoming events match "${searchQuery}".</p>`;
+    : `<p style="font-size: 14px; color: var(--text-taupe);">No upcoming events match "${searchQuery}".</p>`;
 }
 
 window.applyForEvent = function (eventTitle) {
@@ -225,7 +220,6 @@ window.applyForEvent = function (eventTitle) {
   }
 };
 
-// 4. QR Check-In Verification Form
 document.getElementById("qrCheckInForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const enteredCode = document.getElementById("checkInCodeInput").value.trim().toUpperCase();
@@ -271,7 +265,6 @@ document.getElementById("qrCheckInForm").addEventListener("submit", (e) => {
   e.target.reset();
 });
 
-// 5. Render Attendance Records
 function renderMyAttendance() {
   const allAttendance = JSON.parse(localStorage.getItem("ngo_attendance") || "[]");
   const myRecords = allAttendance.filter(
@@ -294,7 +287,6 @@ function renderMyAttendance() {
     : `<tr><td colspan="4">No attendance logs recorded yet.</td></tr>`;
 }
 
-// 6. Render Activity Chart
 let chartInstance = null;
 function renderActivityChart() {
   const ctx = document.getElementById("activityChart").getContext("2d");
@@ -318,7 +310,7 @@ function renderActivityChart() {
             skillCount > 1 ? 1 : 0,
             completedCount
           ],
-          backgroundColor: ["#2d6a4f", "#40916c", "#52b788", "#1b4332"]
+          backgroundColor: ["#6E2C36", "#A4636D", "#C8969B", "#8E6E66"]
         }
       ]
     },

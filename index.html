@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title data-i18n="appTitle">NGO Volunteer & Donation Portal</title>
+  <title data-i18n="appTitle">NGO Volunteer &amp; Donation Portal</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <header>
-    <h1 data-i18n="appTitle">NGO Volunteer & Donation Portal</h1>
+    <h1 data-i18n="appTitle">NGO Volunteer &amp; Donation Portal</h1>
     <select id="langSelect" aria-label="Language Selector">
       <option value="en">English</option>
       <option value="hi">हिन्दी</option>
@@ -17,32 +17,87 @@
   </header>
 
   <main class="container">
+    <!-- Hero Banner -->
     <section class="hero">
+      <span class="hero-eyebrow">Community &bull; Compassion &bull; Action</span>
+      <h2>Small Acts of Kindness, Lasting Ripples of Change</h2>
       <p data-i18n="heroSubtitle">
         Join local NGOs, track your impact, or donate directly with full transparency.
       </p>
       <div class="role-buttons">
         <button id="volunteerBtn" data-i18n="volunteerLoginBtn">Volunteer Login / Sign Up</button>
-        <button id="adminBtn" data-i18n="adminLoginBtn">Admin Login</button>
+        <button id="adminBtn" class="btn-secondary" data-i18n="adminLoginBtn">Admin Login</button>
       </div>
     </section>
 
+    <!-- Upcoming Volunteering Events Showcase -->
+    <section class="section-block">
+      <h2>Upcoming Volunteering Events</h2>
+      <p class="section-subtitle">
+        Step forward where your hands and heart are needed most—explore upcoming drives and reserve your spot.
+      </p>
+      <div id="homeUpcomingEventsGrid" class="grid-three"></div>
+    </section>
+
+    <!-- Past Events Carried Out (Creative Impact Stories) -->
+    <section class="section-block">
+      <h2>Moments We Created &mdash; Events Carried Out</h2>
+      <p class="section-subtitle">
+        A glimpse into the communities touched, classrooms brightened, and green spaces restored by our volunteers.
+      </p>
+      <div class="grid-three">
+        <article class="event-story-card">
+          <div>
+            <span class="event-meta-tag">Education &amp; Literacy</span>
+            <h3>Books Under the Banyan Tree</h3>
+            <p>
+              Over four sunny weekends, 28 volunteers turned a quiet community courtyard into an open-air reading haven—pairing storytelling circles with foundational math games for 110 primary school children.
+            </p>
+          </div>
+          <span class="impact-pill">110+ Children Mentored &bull; 320 Books Gifted</span>
+        </article>
+
+        <article class="event-story-card">
+          <div>
+            <span class="event-meta-tag">Eco Restoration</span>
+            <h3>Dawn by the Lakeside</h3>
+            <p>
+              Armed with gloves, saplings, and morning warmth, volunteers cleared over 600 kg of plastic waste along the lake shoreline and planted 150 native shade trees to welcome back migratory birds.
+            </p>
+          </div>
+          <span class="impact-pill">150 Native Saplings Planted &bull; 42 Volunteers</span>
+        </article>
+
+        <article class="event-story-card">
+          <div>
+            <span class="event-meta-tag">Community Wellness</span>
+            <h3>Healing Hands Health Camp</h3>
+            <p>
+              Alongside local doctors, our first-aid and coordination volunteers welcomed 240 elderly residents for free eye check-ups, nutrition counseling, and essential wellness kits with care.
+            </p>
+          </div>
+          <span class="impact-pill">240 Residents Served &bull; 100% Free Care</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- Partner NGOs & Transparent Donation Form -->
     <div class="grid-two">
       <section class="card">
         <h2 data-i18n="ngosHeading">Partner NGOs</h2>
         <div class="ngo-item">
           <strong>Asha Education Foundation</strong>
           <span class="urgent-badge">URGENT: Teaching Volunteers</span>
-          <p>Teaching &amp; literacy drives</p>
+          <p>Weekend literacy drives, creative arts, and mentorship for underserved youth.</p>
         </div>
         <div class="ngo-item">
           <strong>Green Earth Initiative</strong>
-          <p>Tree plantation &amp; lake cleanup</p>
+          <p>Urban lake rejuvenation, sapling care, and sustainable waste workshops.</p>
         </div>
         <div class="ngo-item">
           <strong>CareHands Health Trust</strong>
           <span class="urgent-badge">URGENT: First Aid Support</span>
-          <p>Medical camps &amp; first aid</p>
+          <p>Neighborhood medical camps, maternal nutrition, and rapid first-aid training.</p>
         </div>
       </section>
 
@@ -50,16 +105,16 @@
         <h2 data-i18n="donateHeading">Make a Donation</h2>
         <form id="donationForm">
           <label for="donorName" data-i18n="donorNameLabel">Full Name</label>
-          <input type="text" id="donorName" required />
+          <input type="text" id="donorName" placeholder="e.g., Meera Krishnan" required />
 
           <label for="donorEmail" data-i18n="donorEmailLabel">Email</label>
-          <input type="email" id="donorEmail" required />
+          <input type="email" id="donorEmail" placeholder="you@example.com" required />
 
           <label for="donorPhone" data-i18n="donorPhoneLabel">Phone Number</label>
-          <input type="tel" id="donorPhone" required />
+          <input type="tel" id="donorPhone" placeholder="+91 98765 43210" required />
 
           <label for="donorAddress" data-i18n="donorAddressLabel">Address / City</label>
-          <input type="text" id="donorAddress" required />
+          <input type="text" id="donorAddress" placeholder="Bengaluru, Karnataka" required />
 
           <label for="donorNgo" data-i18n="donorNgoLabel">Select NGO</label>
           <select id="donorNgo">
@@ -69,7 +124,7 @@
           </select>
 
           <label for="donorAmount" data-i18n="donorAmountLabel">Amount (INR)</label>
-          <input type="number" id="donorAmount" min="1" required />
+          <input type="number" id="donorAmount" min="1" placeholder="500" required />
 
           <button type="submit" data-i18n="donateSubmitBtn">Submit Donation</button>
         </form>
@@ -95,7 +150,7 @@
 
   <!-- Volunteer Login / First-Time Sign-Up Modal -->
   <div id="volunteerModal" class="modal-overlay">
-    <div class="modal-box" style="max-width: 420px;">
+    <div class="modal-box" style="max-width: 440px;">
       <div style="display: flex; gap: 8px; margin-bottom: 14px;">
         <button type="button" id="showVolLoginTab">Login</button>
         <button type="button" id="showVolSignupTab" class="btn-secondary">First-Time Sign Up</button>
@@ -147,7 +202,6 @@
 
   <script src="js/i18n.js"></script>
   <script>
-    // Ensure sample volunteers exist with passwords for demo login
     if (!localStorage.getItem("ngo_volunteers")) {
       localStorage.setItem("ngo_volunteers", JSON.stringify([
         {
@@ -175,7 +229,61 @@
       ]));
     }
 
-    // Admin Modal Logic
+    function renderHomeUpcomingEvents() {
+      const grid = document.getElementById("homeUpcomingEventsGrid");
+      const adminEvents = JSON.parse(localStorage.getItem("ngo_events") || "[]").map((ev) => ({
+        title: ev.title,
+        ngo: ev.ngo,
+        date: ev.date,
+        description: `Join ${ev.ngo} on the ground to support community outreach, coordination, and hands-on volunteer service.`
+      }));
+
+      const curatedEvents = [
+        {
+          title: "Weekend Children's Coding & Math Workshop",
+          ngo: "Asha Education Foundation",
+          date: "2026-12-06",
+          description: "Spark curiosity in young minds by guiding students through interactive puzzles, basic coding logic, and creative storytelling."
+        },
+        {
+          title: "Community First-Aid & Blood Drive",
+          ngo: "CareHands Health Trust",
+          date: "2026-12-12",
+          description: "Assist medical staff with donor hospitality, wellness check-in desks, and basic first-aid awareness for local families."
+        },
+        {
+          title: "Lake Cleanup & Sapling Drive",
+          ngo: "Green Earth Initiative",
+          date: "2026-12-18",
+          description: "Spend a refreshing morning restoring lakeside pathways, planting native saplings, and documenting eco-impact."
+        }
+      ];
+
+      const allEvents = [...adminEvents, ...curatedEvents];
+      grid.innerHTML = allEvents
+        .map(
+          (ev) => `
+          <article class="event-story-card">
+            <div>
+              <span class="event-meta-tag">${ev.ngo} &bull; ${ev.date}</span>
+              <h3>${ev.title}</h3>
+              <p>${ev.description}</p>
+            </div>
+            <button type="button" class="join-event-trigger">Join as Volunteer</button>
+          </article>
+        `
+        )
+        .join("");
+
+      document.querySelectorAll(".join-event-trigger").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("volunteerModal").style.display = "flex";
+        });
+      });
+    }
+
+    renderHomeUpcomingEvents();
+
     const adminBtn = document.getElementById("adminBtn");
     const adminModal = document.getElementById("adminModal");
     const closeAdminModal = document.getElementById("closeAdminModal");
@@ -202,7 +310,6 @@
       }
     });
 
-    // Volunteer Modal & Tab Switching
     const volunteerModal = document.getElementById("volunteerModal");
     const volLoginForm = document.getElementById("volLoginForm");
     const volSignupForm = document.getElementById("volSignupForm");
@@ -233,7 +340,6 @@
       showVolLoginTab.classList.add("btn-secondary");
     });
 
-    // Existing Volunteer Login Submit
     volLoginForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const email = document.getElementById("volLoginEmail").value.trim().toLowerCase();
@@ -252,7 +358,6 @@
       }
     });
 
-    // First-Time Volunteer Sign-Up Submit
     volSignupForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const email = document.getElementById("regEmail").value.trim().toLowerCase();
@@ -286,7 +391,6 @@
       window.location.href = "volunteer-dashboard.html";
     });
 
-    // Save Donation Details to localStorage
     document.getElementById("donationForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const donations = JSON.parse(localStorage.getItem("ngo_donations") || "[]");

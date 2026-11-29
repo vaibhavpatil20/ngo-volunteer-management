@@ -1,4 +1,3 @@
-// Protect Admin Route
 if (sessionStorage.getItem("isAdminAuthenticated") !== "true") {
   window.location.href = "index.html";
 }
@@ -8,7 +7,6 @@ document.getElementById("logoutBtn").addEventListener("click", () => {
   window.location.href = "index.html";
 });
 
-// Seed initial sample data if localStorage is empty
 function initSampleData() {
   if (!localStorage.getItem("ngo_volunteers")) {
     const sampleVolunteers = [
@@ -41,7 +39,7 @@ function initSampleData() {
       {
         title: "Lake Cleanup & Sapling Drive",
         ngo: "Green Earth Initiative",
-        date: "2026-12-05",
+        date: "2026-12-18",
         volunteers: "Ananya Rao, Rohan Sharma"
       }
     ];
@@ -63,7 +61,6 @@ function renderVolunteers(filterText = "") {
   select.innerHTML = "";
 
   volunteers.forEach((v) => {
-    // Populate dropdown for attendance
     const opt = document.createElement("option");
     opt.value = v.name;
     opt.textContent = v.name;
@@ -118,7 +115,7 @@ function renderEvents() {
   tbody.innerHTML = "";
   if (qrSelect) qrSelect.innerHTML = "";
 
-  events.forEach((ev, index) => {
+  events.forEach((ev) => {
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td><strong>${ev.title}</strong></td>
@@ -180,12 +177,10 @@ function renderDonations() {
   });
 }
 
-// Search Filter
 document.getElementById("volunteerSearch").addEventListener("input", (e) => {
   renderVolunteers(e.target.value);
 });
 
-// Add Attendance & Update Volunteer Record
 document.getElementById("attendanceForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const volunteerName = document.getElementById("attVolunteerSelect").value;
@@ -203,7 +198,6 @@ document.getElementById("attendanceForm").addEventListener("submit", (e) => {
   });
   localStorage.setItem("ngo_attendance", JSON.stringify(records));
 
-  // Also update volunteer's participated list and latest update
   const volunteers = JSON.parse(localStorage.getItem("ngo_volunteers") || "[]");
   const idx = volunteers.findIndex((v) => v.name === volunteerName);
   if (idx !== -1) {
@@ -219,7 +213,6 @@ document.getElementById("attendanceForm").addEventListener("submit", (e) => {
   e.target.reset();
 });
 
-// Add Upcoming Event
 document.getElementById("eventForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const events = JSON.parse(localStorage.getItem("ngo_events") || "[]");
