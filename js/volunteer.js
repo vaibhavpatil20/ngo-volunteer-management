@@ -1,3 +1,32 @@
+// Ensure sample volunteer data exists so direct dashboard navigation always works
+if (!localStorage.getItem("ngo_volunteers")) {
+  localStorage.setItem(
+    "ngo_volunteers",
+    JSON.stringify([
+      {
+        id: "v1",
+        name: "Ananya Rao",
+        email: "ananya@example.com",
+        phone: "9876543210",
+        city: "Bengaluru",
+        skills: ["Teaching", "Public Speaking"],
+        participated: ["Weekend Literacy Drive"],
+        latestUpdate: "Completed 4 hours tutoring primary students."
+      },
+      {
+        id: "v2",
+        name: "Rohan Sharma",
+        email: "rohan@example.com",
+        phone: "9123456780",
+        city: "Mysuru",
+        skills: ["First Aid", "Event Management"],
+        participated: ["Rural Health Camp"],
+        latestUpdate: "Managed patient registration desk."
+      }
+    ])
+  );
+}
+
 const loggedInEmail = sessionStorage.getItem("loggedInVolunteerEmail");
 if (!loggedInEmail) {
   window.location.href = "index.html";
@@ -9,12 +38,23 @@ document.getElementById("volLogoutBtn").addEventListener("click", () => {
 });
 
 const volunteers = JSON.parse(localStorage.getItem("ngo_volunteers") || "[]");
-const currentVolunteer = volunteers.find(
-  (v) => v.email.toLowerCase() === loggedInEmail.toLowerCase()
+let currentVolunteer = volunteers.find(
+  (v) => v.email.toLowerCase() === (loggedInEmail || "").toLowerCase()
 );
 
-if (!currentVolunteer) {
-  window.location.href = "index.html";
+if (!currentVolunteer && loggedInEmail) {
+  currentVolunteer = {
+    id: "v-" + Date.now(),
+    name: loggedInEmail.split("@")[0].replace(/[._]/g, " "),
+    email: loggedInEmail,
+    phone: "9876543210",
+    city: "Bengaluru",
+    skills: ["Teaching", "Environment", "Event Management"],
+    participated: ["Green Bengaluru Initiative"],
+    latestUpdate: "Active community volunteer"
+  };
+  volunteers.push(currentVolunteer);
+  localStorage.setItem("ngo_volunteers", JSON.stringify(volunteers));
 }
 
 const ngoCatalog = [
@@ -83,18 +123,28 @@ function getAllUpcomingEvents() {
 function renderProfile() {
   const container = document.getElementById("volunteerProfileDetails");
   const skillBadges = currentVolunteer.skills
-    .map((s) => `<span class="skill-badge">${s}</span>`)
-    .join(" ");
+    .map((s) => `<span class="inline-block px-3 py-1 rounded-full bg-[#DDF2E4] text-[#164234] text-xs font-semibold mr-1.5 mb-1.5">${s}</span>`)
+    .join("");
 
   container.innerHTML = `
-    <p><strong>Name:</strong> ${currentVolunteer.name}</p>
-    <p><strong>Email:</strong> ${currentVolunteer.email}</p>
-    <p><strong>Phone:</strong> ${currentVolunteer.phone}</p>
-    <p><strong>City:</strong> ${currentVolunteer.city}</p>
-    <p style="margin-top: 8px;"><strong>My Skills:</strong> ${skillBadges || "None listed"}</p>
-    <p style="margin-top: 8px;"><strong>Events Participated:</strong> ${currentVolunteer.participated.length}</p>
-    <p style="margin-top: 8px;"><strong>Latest Update:</strong> ${currentVolunteer.latestUpdate || "Active"}</p>
+    <div class="space-y-2.5 text-sm text-gray-700">
+      <div class="flex justify-between py-1.5 border-b border-gray-100"><span class="text-gray-500">Full Name</span><strong class="text-[#11221B]">${currentVolunteer.name}</strong></div>
+      <div class="flex justify-between py-1.5 border-b border-gray-100"><span class="text-gray-500">Email</span><span>${currentVolunteer.email}</span></div>
+      <div class="flex justify-between py-1.5 border-b border-gray-100"><span class="text-gray-500">Phone</span><span>${currentVolunteer.phone}</span></div>
+      <div class="flex justify-between py-1.5 border-b border-gray-100"><span class="text-gray-500">City</span><span>${currentVolunteer.city}</span></div>
+      <div class="pt-1">
+        <span class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Verified Skills</span>
+        <div>${skillBadges || "None listed"}</div>
+      </div>
+    </div>
   `;
+
+  const statEvents = document.getElementById("vol-stat-events");
+  const statHours = document.getElementById("vol-stat-hours");
+  const statSkills = document.getElementById("vol-stat-skills");
+  if (statEvents) statEvents.textContent = currentVolunteer.participated.length;
+  if (statHours) statHours.textContent = `${currentVolunteer.participated.length * 4} hrs`;
+  if (statSkills) statSkills.textContent = currentVolunteer.skills.length;
 }
 
 document.getElementById("downloadCertBtn").addEventListener("click", () => {
@@ -106,24 +156,24 @@ document.getElementById("downloadCertBtn").addEventListener("click", () => {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: "landscape" });
 
-  doc.setDrawColor(110, 44, 54);
+  doc.setDrawColor(22, 66, 52);
   doc.setLineWidth(3);
   doc.rect(12, 12, 273, 186);
 
   doc.setFontSize(26);
-  doc.setTextColor(110, 44, 54);
+  doc.setTextColor(22, 66, 52);
   doc.text("CERTIFICATE OF VOLUNTEER CONTRIBUTION", 148.5, 45, { align: "center" });
 
   doc.setFontSize(14);
-  doc.setTextColor(90, 70, 74);
+  doc.setTextColor(75, 85, 99);
   doc.text("This certificate is proudly presented to", 148.5, 68, { align: "center" });
 
   doc.setFontSize(24);
-  doc.setTextColor(58, 36, 40);
+  doc.setTextColor(17, 34, 27);
   doc.text(currentVolunteer.name, 148.5, 86, { align: "center" });
 
   doc.setFontSize(13);
-  doc.setTextColor(90, 70, 74);
+  doc.setTextColor(75, 85, 99);
   const eventsText = currentVolunteer.participated.join(", ");
   doc.text(
     "In recognition of dedicated community service and active participation in:",
@@ -137,7 +187,7 @@ document.getElementById("downloadCertBtn").addEventListener("click", () => {
   doc.setFontSize(12);
   doc.text(`Skills Contributed: ${currentVolunteer.skills.join(", ")}`, 148.5, 138, { align: "center" });
   doc.text(`Issued on: ${new Date().toLocaleDateString()}`, 40, 172);
-  doc.text("Authorized NGO Coordinator", 255, 172, { align: "right" });
+  doc.text("Hands Of Hope • Authorized NGO Coordinator", 255, 172, { align: "right" });
 
   doc.save(`${currentVolunteer.name.replace(/\s+/g, "_")}_Volunteer_Certificate.pdf`);
 });
@@ -163,17 +213,19 @@ function renderRecommendations(searchQuery = "") {
     ? matchedNgos
         .map(
           (ngo) => `
-        <div class="ngo-item">
-          <strong>${ngo.name}</strong>
-          ${ngo.urgent ? `<span class="urgent-badge">URGENT NEED</span>` : ""}
-          <p style="font-size: 13px; color: var(--text-taupe);">${ngo.focus}</p>
-          <div style="margin-top: 4px;">
-            ${ngo.skillsNeeded.map((s) => `<span class="skill-badge">${s}</span>`).join(" ")}
+        <div class="p-4 rounded-2xl bg-[#FAF9F6] border border-gray-200/80 hover:border-[#164234]/40 transition-all mb-3">
+          <div class="flex items-center justify-between gap-2">
+            <strong class="text-sm font-extrabold text-[#11221B]">${ngo.name}</strong>
+            ${ngo.urgent ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">URGENT NEED</span>` : ""}
+          </div>
+          <p class="text-xs text-gray-600 mt-1">${ngo.focus}</p>
+          <div class="mt-2.5 flex flex-wrap gap-1">
+            ${ngo.skillsNeeded.map((s) => `<span class="px-2.5 py-0.5 rounded-full bg-white border border-gray-200 text-gray-700 text-[11px] font-medium">${s}</span>`).join("")}
           </div>
         </div>`
         )
         .join("")
-    : `<p style="font-size: 14px; color: var(--text-taupe);">No matching NGOs found for "${searchQuery}".</p>`;
+    : `<p class="text-sm text-gray-500">No matching NGOs found for "${searchQuery}".</p>`;
 
   const allEvents = getAllUpcomingEvents();
   const matchedEvents = allEvents.filter(
@@ -188,17 +240,21 @@ function renderRecommendations(searchQuery = "") {
     ? matchedEvents
         .map(
           (ev) => `
-        <div class="ngo-item">
-          <strong>${ev.title}</strong>
-          ${ev.urgent ? `<span class="urgent-badge">URGENT</span>` : ""}
-          <p style="font-size: 13px; color: var(--text-taupe);">${ev.ngo} &bull; Date: ${ev.date}</p>
-          <button style="margin-top: 8px; padding: 6px 14px; font-size: 12px;" onclick="applyForEvent('${ev.title}')">
-            Apply to Volunteer
+        <div class="p-4 rounded-2xl bg-[#FAF9F6] border border-gray-200/80 hover:border-[#164234]/40 transition-all mb-3 flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <strong class="text-sm font-extrabold text-[#11221B]">${ev.title}</strong>
+              ${ev.urgent ? `<span class="px-2 py-0.5 rounded-full bg-[#DDF2E4] text-[#164234] text-[10px] font-bold">OPEN</span>` : ""}
+            </div>
+            <p class="text-xs text-gray-500 mt-1">${ev.ngo} &bull; ${ev.date}</p>
+          </div>
+          <button class="shrink-0 px-4 py-2 rounded-full bg-[#164234] text-white text-xs font-bold hover:bg-[#0F2E24] transition-colors" onclick="applyForEvent('${ev.title.replace(/'/g, "\\'")}')">
+            Apply
           </button>
         </div>`
         )
         .join("")
-    : `<p style="font-size: 14px; color: var(--text-taupe);">No upcoming events match "${searchQuery}".</p>`;
+    : `<p class="text-sm text-gray-500">No upcoming events match "${searchQuery}".</p>`;
 }
 
 window.applyForEvent = function (eventTitle) {
@@ -276,15 +332,15 @@ function renderMyAttendance() {
     ? myRecords
         .map(
           (r) => `
-        <tr>
-          <td><strong>${r.event}</strong></td>
-          <td>${r.status}</td>
-          <td>${r.update}</td>
-          <td>${r.date}</td>
+        <tr class="hover:bg-[#FAF9F6] transition-colors">
+          <td class="px-5 py-4 font-bold text-[#11221B]">${r.event}</td>
+          <td class="px-5 py-4"><span class="px-3 py-1 rounded-full bg-[#DDF2E4] text-[#164234] text-xs font-bold">${r.status}</span></td>
+          <td class="px-5 py-4 text-sm text-gray-600">${r.update}</td>
+          <td class="px-5 py-4 text-xs text-gray-500">${r.date}</td>
         </tr>`
         )
         .join("")
-    : `<tr><td colspan="4">No attendance logs recorded yet.</td></tr>`;
+    : `<tr><td colspan="4" class="px-5 py-8 text-center text-sm text-gray-400">No attendance logs recorded yet. Enter an Event QR code above to check in.</td></tr>`;
 }
 
 let chartInstance = null;
@@ -310,12 +366,16 @@ function renderActivityChart() {
             skillCount > 1 ? 1 : 0,
             completedCount
           ],
-          backgroundColor: ["#6E2C36", "#A4636D", "#C8969B", "#8E6E66"]
+          backgroundColor: ["#164234", "#2D6A4F", "#52B788", "#95D5B2"],
+          borderRadius: 8
         }
       ]
     },
     options: {
       responsive: true,
+      plugins: {
+        legend: { display: false }
+      },
       scales: {
         y: {
           beginAtZero: true,
