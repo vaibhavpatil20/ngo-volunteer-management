@@ -2,7 +2,10 @@ if (sessionStorage.getItem("isAdminAuthenticated") !== "true") {
   window.location.href = "index.html";
 }
 
-const activeNgo = sessionStorage.getItem("activeNgoName") || "Green Earth Initiative";
+const activeNgo = sessionStorage.getItem("activeNgoName");
+if (!activeNgo) {
+  window.location.href = "index.html";
+}
 
 // 1. Update the header with the logged-in NGO's name & verification status
 const ngoTitleEl = document.getElementById("active-ngo-title");
@@ -347,21 +350,51 @@ document.getElementById("attendanceForm").addEventListener("submit", (e) => {
 
 document.getElementById("eventForm").addEventListener("submit", (e) => {
   e.preventDefault();
+  const eventTitle = document.getElementById("eventTitle").value.trim();
+  const eventDate = document.getElementById("eventDate").value;
+  const volunteerNamesRaw = document.getElementById("eventVolunteers").value;
+
+  // 1. Save the event
   const events = JSON.parse(localStorage.getItem("ngo_events") || "[]");
   events.push({
-    title: document.getElementById("eventTitle").value,
+    title: eventTitle,
     ngo: activeNgo,
-    date: document.getElementById("eventDate").value,
-    volunteers: document.getElementById("eventVolunteers").value
+    date: eventDate,
+    volunteers: volunteerNamesRaw
   });
   localStorage.setItem("ngo_events", JSON.stringify(events));
+
+  // 2. Ensure every assigned volunteer exists in ngo_volunteers
+  const volunteers = JSON.parse(localStorage.getItem("ngo_volunteers") || "[]");
+  const names = volunteerNamesRaw.split(",").map((n) => n.trim()).filter(Boolean);
+
+  names.forEach((name) => {
+    const existing = volunteers.find((v) => v.name.toLowerCase() === name.toLowerCase());
+    if (existing) {
+      if (!existing.participated.includes(eventTitle)) {
+        existing.participated.push(eventTitle);
+      }
+    } else {
+      volunteers.push({
+        id: "v-" + Date.now() + Math.floor(Math.random() * 1000),
+        name: name,
+        email: name.toLowerCase().replace(/\s+/g, ".") + "@volunteer.org",
+        phone: "Pending",
+        city: "Bengaluru",
+        skills: ["General Volunteer"],
+        participated: [eventTitle],
+        latestUpdate: "Assigned to " + eventTitle
+      });
+    }
+  });
+  localStorage.setItem("ngo_volunteers", JSON.stringify(volunteers));
+
   renderEvents();
   renderVolunteers();
   e.target.reset();
   if (eventNgoInput) eventNgoInput.value = activeNgo;
   if (typeof closeAdminModal === "function") closeAdminModal("event-modal");
 });
-
 initSampleData();
 renderVolunteers();
 renderAttendance();

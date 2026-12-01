@@ -78,42 +78,44 @@
   </main>
 
   <script>
-    function seedDefaultApplications() {
-      if (!localStorage.getItem('ngo_applications')) {
-        localStorage.setItem('ngo_applications', JSON.stringify([
-          {
-            id: 'app-1',
-            name: 'Hasiru Dala Green Trust',
-            regId: 'NGO-KA-2024-119',
-            city: 'Bengaluru, KA',
-            email: 'verify@hasirudala.org',
-            documentName: 'HasiruDala_80G_Certificate.pdf',
-            submittedAt: '2026-11-20',
-            status: 'Verified'
-          },
-          {
-            id: 'app-2',
-            name: 'Vidya Setu Learning Foundation',
-            regId: 'NGO-KA-2026-402',
-            city: 'Bengaluru, KA',
-            email: 'admin@vidyasetu.org',
-            documentName: 'VidyaSetu_12A_Registration.pdf',
-            submittedAt: '2026-11-29',
-            status: 'Pending'
-          }
-        ]));
+    if (sessionStorage.getItem('isSuperAdmin') !== 'true') {
+      window.location.replace('index.html');
+    }
+
+    function getApplications() {
+      try {
+        const apps = JSON.parse(localStorage.getItem('ngo_applications') || '[]');
+        return Array.isArray(apps) ? apps : [];
+      } catch (error) {
+        console.error('Could not read NGO applications:', error);
+        return [];
       }
     }
 
+    function escapeHtml(value) {
+      const element = document.createElement('span');
+      element.textContent = value == null ? '' : String(value);
+      return element.innerHTML;
+    }
+
+    function escapeAttribute(value) {
+      return escapeHtml(value).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
     function renderApplications() {
-      const apps = JSON.parse(localStorage.getItem('ngo_applications') || '[]');
+      const apps = getApplications();
       const tbody = document.getElementById('applicationsTableBody');
 
       document.getElementById('sa-pending').textContent = apps.filter(a => a.status === 'Pending').length;
       document.getElementById('sa-verified').textContent = apps.filter(a => a.status === 'Verified').length;
       document.getElementById('sa-total').textContent = apps.length;
+      if (apps.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-sm text-gray-400">No NGO applications submitted yet.</td></tr>`;
+        return;
+      }
 
       tbody.innerHTML = apps.map(app => {
+        const appId = escapeAttribute(app.id);
         const badge = app.status === 'Verified'
           ? '<span class="px-3 py-1 rounded-full bg-[#DDF2E4] text-[#164234] text-xs font-bold">✓ Verified</span>'
           : app.status === 'Rejected'
@@ -122,20 +124,20 @@
 
         return `
           <tr class="hover:bg-[#FAF9F6] transition-colors">
-            <td class="px-5 py-4 font-bold text-[#11221B]">${app.name}</td>
-            <td class="px-5 py-4 text-xs font-mono font-semibold text-gray-700">${app.regId}</td>
-            <td class="px-5 py-4 text-sm text-gray-600">${app.city}<br><span class="text-xs text-gray-400">${app.email}</span></td>
+            <td class="px-5 py-4 font-bold text-[#11221B]">${escapeHtml(app.name)}</td>
+            <td class="px-5 py-4 text-xs font-mono font-semibold text-gray-700">${escapeHtml(app.regId)}</td>
+            <td class="px-5 py-4 text-sm text-gray-600">${escapeHtml(app.city)}<br><span class="text-xs text-gray-400">${escapeHtml(app.email)}</span></td>
             <td class="px-5 py-4">
               <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF9F6] border border-gray-200 text-xs font-semibold text-[#164234]">
-                📄 ${app.documentName}
+                📄 ${escapeHtml(app.documentName)}
               </span>
             </td>
             <td class="px-5 py-4">${badge}</td>
             <td class="px-5 py-4 text-right space-x-2">
-              <button onclick="updateAppStatus('${app.id}', 'Verified')" class="px-3.5 py-1.5 rounded-full bg-[#164234] text-white text-xs font-bold hover:bg-[#0F2E24] transition-colors">
+              <button data-id="${appId}" onclick="updateAppStatus(this.dataset.id, 'Verified')" class="px-3.5 py-1.5 rounded-full bg-[#164234] text-white text-xs font-bold hover:bg-[#0F2E24] transition-colors">
                 Approve
               </button>
-              <button onclick="updateAppStatus('${app.id}', 'Rejected')" class="px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-600 text-xs font-bold hover:bg-red-50 hover:text-red-700 transition-colors">
+              <button data-id="${appId}" onclick="updateAppStatus(this.dataset.id, 'Rejected')" class="px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-600 text-xs font-bold hover:bg-red-50 hover:text-red-700 transition-colors">
                 Reject
               </button>
             </td>
@@ -145,7 +147,7 @@
     }
 
     function updateAppStatus(id, newStatus) {
-      const apps = JSON.parse(localStorage.getItem('ngo_applications') || '[]');
+      const apps = getApplications();
       const idx = apps.findIndex(a => a.id === id);
       if (idx !== -1) {
         apps[idx].status = newStatus;
@@ -154,7 +156,10 @@
       }
     }
 
-    seedDefaultApplications();
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'ngo_applications') renderApplications();
+    });
+
     renderApplications();
   </script>
 </body>
