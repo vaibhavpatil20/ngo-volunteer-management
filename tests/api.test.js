@@ -98,7 +98,7 @@ test("public statistics reflect stored data and implementation files stay privat
   assert.equal(privateStorage.response.status, 404);
 });
 
-test("NGO document review gates publishing and document access is super-admin only", async () => {
+test("NGO document review gates publishing and document access is  for super-admin only", async () => {
   const form = new FormData();
   form.set("name", "Example Community Trust");
   form.set("registrationId", `REG-${randomUUID()}`);
