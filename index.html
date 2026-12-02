@@ -127,7 +127,7 @@
           </button>
           <div class="absolute left-0 top-full pt-2 w-60 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
             <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-2 space-y-1">
-              <a href="admin-dashboard.html" onclick="sessionStorage.setItem('isAdminAuthenticated', 'true')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-[#E9F5EE] transition-colors flex items-start gap-3">
+              <a href="#" onclick="openNgoDashboardLogin(); return false;" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-[#E9F5EE] transition-colors flex items-start gap-3">
                 <span class="w-8 h-8 rounded-lg bg-[#164234] text-white flex items-center justify-center shrink-0 mt-0.5">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                 </span>
@@ -273,7 +273,7 @@
     <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-gray-100 px-6 py-5 space-y-3 shadow-xl">
       <a href="#" onclick="resetToHome(event); toggleMobileMenu()" class="block py-2 font-bold text-[#164234]">Home</a>
       <a href="#opportunities-section" onclick="toggleMobileMenu()" class="block py-2 font-semibold text-[#11221B]">Find Opportunities</a>
-      <a href="admin-dashboard.html" onclick="toggleMobileMenu()" class="block py-2 font-semibold text-[#11221B]">For NGOs — Admin Dashboard</a>
+      <a href="#" onclick="toggleMobileMenu(); openNgoDashboardLogin(); return false;" class="block py-2 font-semibold text-[#11221B]">For NGOs — Admin Dashboard</a>
       <a href="volunteer-dashboard.html" onclick="toggleMobileMenu()" class="block py-2 font-semibold text-[#11221B]">For Volunteers — My Dashboard</a>
       <a href="#impact-about" onclick="toggleMobileMenu()" class="block py-2 font-semibold text-[#11221B]">About</a>
       <a href="#footer-contact" onclick="toggleMobileMenu()" class="block py-2 font-semibold text-[#11221B]">Contact</a>
@@ -657,7 +657,7 @@
         <div class="flex items-center gap-6">
           <span>Privacy Policy</span>
           <span>Terms of Service</span>
-          <a href="super-admin.html" class="font-bold text-[#164234] hover:underline">Platform Verification Portal</a>
+          <a href="superadmin.html" onclick="sessionStorage.setItem('isSuperAdmin', 'true')" class="font-bold text-[#164234] hover:underline">Platform Verification Portal</a>
         </div>
       </div>
     </div>
@@ -1382,6 +1382,11 @@
       openModal('auth-modal');
     }
 
+    function openNgoDashboardLogin() {
+      setAuthRole('ngo');
+      openAuthModal('login');
+    }
+
    let selectedAuthRole = 'volunteer';
 
     function setAuthRole(role) {
@@ -1397,20 +1402,49 @@
       }
     }
 
-    function handleAuthSubmit(e) {
-      e.preventDefault();
-      const emailInput = e.target.querySelector('input[type="email"]');
-      const email = emailInput ? emailInput.value.trim() : 'ananya@example.com';
+   function handleAuthSubmit(e) {
+  e.preventDefault();
+  const email = e.target.querySelector('input[type="email"]').value.trim().toLowerCase();
+  const nameInput = document.getElementById('auth-name-input');
+  const typedName = nameInput ? nameInput.value.trim() : '';
 
-      if (selectedAuthRole === 'ngo') {
-        sessionStorage.setItem('isAdminAuthenticated', 'true');
-        window.location.href = 'admin-dashboard.html';
-      } else {
-        sessionStorage.setItem('loggedInVolunteerEmail', email || 'ananya@example.com');
-        window.location.href = 'volunteer-dashboard.html';
-      }
+  if (selectedAuthRole === 'ngo') {
+    const ngoAccounts = JSON.parse(localStorage.getItem('ngo_accounts') || '{}');
+    const orgName = typedName || ngoAccounts[email] || 'Registered NGO';
+    if (typedName) {
+      ngoAccounts[email] = typedName;
+      localStorage.setItem('ngo_accounts', JSON.stringify(ngoAccounts));
+    }
+    sessionStorage.setItem('isAdminAuthenticated', 'true');
+    sessionStorage.setItem('activeNgoName', orgName);
+    window.location.href = 'admin-dashboard.html';
+  } else {
+    // Save volunteer profile in localStorage so Full Name persists
+    const volunteers = JSON.parse(localStorage.getItem('ngo_volunteers') || '[]');
+    let existing = volunteers.find((v) => v.email.toLowerCase() === email);
+
+    if (!existing) {
+      existing = {
+        id: 'v-' + Date.now(),
+        name: typedName || email.split('@')[0],
+        email: email,
+        phone: '9876543210',
+        city: 'Bengaluru',
+        skills: ['General Volunteer'],
+        participated: [],
+        latestUpdate: 'Joined Hands Of Hope'
+      };
+      volunteers.push(existing);
+    } else if (typedName) {
+      existing.name = typedName;
     }
 
+    localStorage.setItem('ngo_volunteers', JSON.stringify(volunteers));
+    sessionStorage.setItem('loggedInVolunteerEmail', email);
+    sessionStorage.setItem('loggedInVolunteerName', existing.name);
+    window.location.href = 'volunteer-dashboard.html';
+  }
+}
 
     // Dashboard Drawer
     function openDashboardDrawer() {
