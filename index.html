@@ -1402,34 +1402,49 @@
       }
     }
 
-    function handleAuthSubmit(e) {
-      e.preventDefault();
-      const emailInput = e.target.querySelector('input[type="email"]');
-      const email = emailInput ? emailInput.value.trim() : 'ananya@example.com';
+   function handleAuthSubmit(e) {
+  e.preventDefault();
+  const email = e.target.querySelector('input[type="email"]').value.trim().toLowerCase();
+  const nameInput = document.getElementById('auth-name-input');
+  const typedName = nameInput ? nameInput.value.trim() : '';
 
-      if (selectedAuthRole === 'ngo') {
-        let ngoAccounts;
-        try {
-          ngoAccounts = JSON.parse(localStorage.getItem('ngo_accounts') || '{}');
-        } catch (error) {
-          console.error('Could not read NGO accounts:', error);
-          showToast('Could not read NGO accounts. Please try again or register your NGO.');
-          return;
-        }
-        const activeNgo = ngoAccounts[email.toLowerCase()];
-        if (!activeNgo) {
-          showToast('No NGO account found for this email. Register your NGO first.');
-          return;
-        }
-        sessionStorage.setItem('activeNgoName', activeNgo);
-        sessionStorage.setItem('isAdminAuthenticated', 'true');
-        window.location.href = 'admin-dashboard.html';
-      } else {
-        sessionStorage.setItem('loggedInVolunteerEmail', email || 'ananya@example.com');
-        window.location.href = 'volunteer-dashboard.html';
-      }
+  if (selectedAuthRole === 'ngo') {
+    const ngoAccounts = JSON.parse(localStorage.getItem('ngo_accounts') || '{}');
+    const orgName = typedName || ngoAccounts[email] || 'Registered NGO';
+    if (typedName) {
+      ngoAccounts[email] = typedName;
+      localStorage.setItem('ngo_accounts', JSON.stringify(ngoAccounts));
+    }
+    sessionStorage.setItem('isAdminAuthenticated', 'true');
+    sessionStorage.setItem('activeNgoName', orgName);
+    window.location.href = 'admin-dashboard.html';
+  } else {
+    // Save volunteer profile in localStorage so Full Name persists
+    const volunteers = JSON.parse(localStorage.getItem('ngo_volunteers') || '[]');
+    let existing = volunteers.find((v) => v.email.toLowerCase() === email);
+
+    if (!existing) {
+      existing = {
+        id: 'v-' + Date.now(),
+        name: typedName || email.split('@')[0],
+        email: email,
+        phone: '9876543210',
+        city: 'Bengaluru',
+        skills: ['General Volunteer'],
+        participated: [],
+        latestUpdate: 'Joined Hands Of Hope'
+      };
+      volunteers.push(existing);
+    } else if (typedName) {
+      existing.name = typedName;
     }
 
+    localStorage.setItem('ngo_volunteers', JSON.stringify(volunteers));
+    sessionStorage.setItem('loggedInVolunteerEmail', email);
+    sessionStorage.setItem('loggedInVolunteerName', existing.name);
+    window.location.href = 'volunteer-dashboard.html';
+  }
+}
 
     // Dashboard Drawer
     function openDashboardDrawer() {
