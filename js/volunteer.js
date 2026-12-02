@@ -57,33 +57,6 @@ if (!currentVolunteer && loggedInEmail) {
   localStorage.setItem("ngo_volunteers", JSON.stringify(volunteers));
 }
 
-const ngoCatalog = [
-  {
-    name: "Asha Education Foundation",
-    focus: "Literacy, mentoring, and school support",
-    skillsNeeded: ["teaching", "public speaking", "mentoring", "writing"],
-    urgent: true
-  },
-  {
-    name: "Green Earth Initiative",
-    focus: "Urban tree plantation, lake cleanups, and awareness",
-    skillsNeeded: ["environment", "event management", "photography", "social media"],
-    urgent: false
-  },
-  {
-    name: "CareHands Health Trust",
-    focus: "Community health camps and blood donation drives",
-    skillsNeeded: ["first aid", "medical", "event management", "coordination"],
-    urgent: true
-  },
-  {
-    name: "Digital Bridge NGO",
-    focus: "Computer literacy and graphic design support for nonprofits",
-    skillsNeeded: ["coding", "design", "graphic design", "teaching", "social media"],
-    urgent: false
-  }
-];
-
 function getAllUpcomingEvents() {
   const adminEvents = JSON.parse(localStorage.getItem("ngo_events") || "[]").map((ev) => ({
     title: ev.title,
@@ -191,90 +164,6 @@ document.getElementById("downloadCertBtn").addEventListener("click", () => {
 
   doc.save(`${currentVolunteer.name.replace(/\s+/g, "_")}_Volunteer_Certificate.pdf`);
 });
-
-function renderRecommendations(searchQuery = "") {
-  const query = searchQuery.trim().toLowerCase();
-  const activeSkills = query
-    ? query.split(",").map((s) => s.trim()).filter(Boolean)
-    : currentVolunteer.skills.map((s) => s.toLowerCase());
-
-  const ngosDiv = document.getElementById("recommendedNgosList");
-  const eventsDiv = document.getElementById("recommendedEventsList");
-
-  const matchedNgos = ngoCatalog.filter(
-    (ngo) =>
-      activeSkills.length === 0 ||
-      ngo.skillsNeeded.some((req) =>
-        activeSkills.some((userSkill) => req.includes(userSkill) || userSkill.includes(req))
-      )
-  );
-
-  ngosDiv.innerHTML = matchedNgos.length
-    ? matchedNgos
-        .map(
-          (ngo) => `
-        <div class="p-4 rounded-2xl bg-[#FAF9F6] border border-gray-200/80 hover:border-[#164234]/40 transition-all mb-3">
-          <div class="flex items-center justify-between gap-2">
-            <strong class="text-sm font-extrabold text-[#11221B]">${ngo.name}</strong>
-            ${ngo.urgent ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">URGENT NEED</span>` : ""}
-          </div>
-          <p class="text-xs text-gray-600 mt-1">${ngo.focus}</p>
-          <div class="mt-2.5 flex flex-wrap gap-1">
-            ${ngo.skillsNeeded.map((s) => `<span class="px-2.5 py-0.5 rounded-full bg-white border border-gray-200 text-gray-700 text-[11px] font-medium">${s}</span>`).join("")}
-          </div>
-        </div>`
-        )
-        .join("")
-    : `<p class="text-sm text-gray-500">No matching NGOs found for "${searchQuery}".</p>`;
-
-  const allEvents = getAllUpcomingEvents();
-  const matchedEvents = allEvents.filter(
-    (ev) =>
-      activeSkills.length === 0 ||
-      ev.skillsNeeded.some((req) =>
-        activeSkills.some((userSkill) => req.includes(userSkill) || userSkill.includes(req))
-      )
-  );
-
-  eventsDiv.innerHTML = matchedEvents.length
-    ? matchedEvents
-        .map(
-          (ev) => `
-        <div class="p-4 rounded-2xl bg-[#FAF9F6] border border-gray-200/80 hover:border-[#164234]/40 transition-all mb-3 flex items-center justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2">
-              <strong class="text-sm font-extrabold text-[#11221B]">${ev.title}</strong>
-              ${ev.urgent ? `<span class="px-2 py-0.5 rounded-full bg-[#DDF2E4] text-[#164234] text-[10px] font-bold">OPEN</span>` : ""}
-            </div>
-            <p class="text-xs text-gray-500 mt-1">${ev.ngo} &bull; ${ev.date}</p>
-          </div>
-          <button class="shrink-0 px-4 py-2 rounded-full bg-[#164234] text-white text-xs font-bold hover:bg-[#0F2E24] transition-colors" onclick="applyForEvent('${ev.title.replace(/'/g, "\\'")}')">
-            Apply
-          </button>
-        </div>`
-        )
-        .join("")
-    : `<p class="text-sm text-gray-500">No upcoming events match "${searchQuery}".</p>`;
-}
-
-window.applyForEvent = function (eventTitle) {
-  const allVols = JSON.parse(localStorage.getItem("ngo_volunteers") || "[]");
-  const idx = allVols.findIndex((v) => v.email.toLowerCase() === currentVolunteer.email.toLowerCase());
-  if (idx !== -1) {
-    if (!allVols[idx].participated.includes(eventTitle)) {
-      allVols[idx].participated.push(eventTitle);
-      allVols[idx].latestUpdate = `Signed up for ${eventTitle}`;
-      localStorage.setItem("ngo_volunteers", JSON.stringify(allVols));
-      currentVolunteer.participated = allVols[idx].participated;
-      currentVolunteer.latestUpdate = allVols[idx].latestUpdate;
-      renderProfile();
-      renderActivityChart();
-      alert(`You have applied for "${eventTitle}"!`);
-    } else {
-      alert(`You are already registered for "${eventTitle}".`);
-    }
-  }
-};
 
 document.getElementById("qrCheckInForm").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -386,13 +275,6 @@ function renderActivityChart() {
   });
 }
 
-const skillInput = document.getElementById("skillSearchInput");
-skillInput.value = currentVolunteer.skills.join(", ");
-skillInput.addEventListener("input", (e) => {
-  renderRecommendations(e.target.value);
-});
-
 renderProfile();
-renderRecommendations(skillInput.value);
 renderMyAttendance();
 renderActivityChart();
