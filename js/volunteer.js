@@ -2,6 +2,16 @@ let currentVolunteer = null;
 let attendanceRecords = [];
 let activityChart = null;
 
+function setVolunteerStatus(message, isError = true) {
+  const status = document.getElementById("volunteer-status");
+  if (!status) return;
+  status.textContent = message;
+  if (!message) return;
+  status.className = isError
+    ? "text-sm font-medium px-4 py-2.5 rounded border border-[#EABDBD] bg-[#FCEEEE] text-[#8B1E1E]"
+    : "text-sm font-medium px-4 py-2.5 rounded border border-[#BDD4C9] bg-[#E8F0EC] text-[#184232]";
+}
+
 function renderVolunteerProfile() {
   const container = document.getElementById("volunteerProfileDetails");
   container.replaceChildren();
@@ -14,33 +24,33 @@ function renderVolunteerProfile() {
   ];
   fields.forEach(([label, value]) => {
     const row = document.createElement("div");
-    row.className = "flex justify-between gap-4 py-1.5 border-b border-gray-100 text-sm";
+    row.className = "flex justify-between gap-4 py-2 border-b border-[#E2DFD7] text-sm";
     const labelElement = document.createElement("span");
-    labelElement.className = "text-gray-500";
+    labelElement.className = "text-[#6B7871]";
     labelElement.textContent = label;
     const valueElement = document.createElement("span");
-    valueElement.className = "text-right text-[#11221B]";
+    valueElement.className = "text-right font-medium text-[#141E19]";
     valueElement.textContent = value;
     row.append(labelElement, valueElement);
     container.appendChild(row);
   });
 
   const skillLabel = document.createElement("span");
-  skillLabel.className = "block text-xs font-bold uppercase tracking-wider text-gray-500 my-3";
+  skillLabel.className = "block text-[11px] font-semibold uppercase tracking-wider text-[#6B7871] mt-4 mb-2";
   skillLabel.textContent = "Skills";
   container.appendChild(skillLabel);
 
   const skills = document.createElement("div");
-  skills.className = "flex flex-wrap gap-2";
+  skills.className = "flex flex-wrap gap-1.5";
   currentVolunteer.skills.forEach((skill) => {
     const badge = document.createElement("span");
-    badge.className = "inline-block px-3 py-1 rounded-full bg-[#DDF2E4] text-[#164234] text-xs font-semibold";
+    badge.className = "hh-badge hh-badge-verified";
     badge.textContent = skill;
     skills.appendChild(badge);
   });
   if (!currentVolunteer.skills.length) {
     skills.textContent = "No skills added yet.";
-    skills.className = "text-sm text-gray-500";
+    skills.className = "text-xs text-[#6B7871]";
   }
   container.appendChild(skills);
 
@@ -55,18 +65,18 @@ function renderVolunteerAttendance() {
   const tbody = document.getElementById("myAttendanceTableBody");
   tbody.replaceChildren();
   if (!attendanceRecords.length) {
-    tbody.innerHTML = '<tr><td colspan="4" class="px-5 py-8 text-center text-sm text-gray-500">No attendance logs recorded yet. Apply for an opportunity and check in using its event code.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-sm text-[#6B7871]">No attendance logs recorded yet. Apply for an opportunity and check in using its event code.</td></tr>';
     return;
   }
 
   attendanceRecords.forEach((record) => {
     const row = document.createElement("tr");
-    row.className = "hover:bg-[#FAF9F6] transition-colors";
+    const statusClass = record.status === "Present" ? "hh-badge-verified" : "hh-badge-rejected";
     row.innerHTML = `
-      <td class="px-5 py-4 font-bold text-[#11221B]">${Api.escapeHtml(record.event)}</td>
-      <td class="px-5 py-4"><span class="px-3 py-1 rounded-full bg-[#DDF2E4] text-[#164234] text-xs font-bold">${Api.escapeHtml(record.status)}</span></td>
-      <td class="px-5 py-4 text-sm text-gray-600">${Api.escapeHtml(record.update_note || "—")}</td>
-      <td class="px-5 py-4 text-xs text-gray-500">${Api.escapeHtml(new Date(record.attended_at).toLocaleString())}</td>`;
+      <td class="font-semibold text-[#141E19]">${Api.escapeHtml(record.event)}</td>
+      <td><span class="hh-badge ${statusClass}">${Api.escapeHtml(record.status)}</span></td>
+      <td class="text-[#47544D]">${Api.escapeHtml(record.update_note || "—")}</td>
+      <td class="text-xs text-[#6B7871] tabular-nums whitespace-nowrap">${Api.escapeHtml(new Date(record.attended_at).toLocaleString())}</td>`;
     tbody.appendChild(row);
   });
 }
@@ -74,7 +84,7 @@ function renderVolunteerAttendance() {
 function renderVolunteerChart() {
   const canvas = document.getElementById("activityChart");
   if (typeof Chart !== "function") {
-    canvas.insertAdjacentHTML("afterend", '<p role="status" class="text-sm text-gray-500">The activity chart could not be loaded.</p>');
+    canvas.insertAdjacentHTML("afterend", '<p role="status" class="text-sm text-[#6B7871]">The activity chart could not be loaded.</p>');
     return;
   }
   if (activityChart) activityChart.destroy();
@@ -90,14 +100,25 @@ function renderVolunteerChart() {
       datasets: [{
         label: "Verified volunteer hours",
         data: Array.from(totals.values()),
-        backgroundColor: ["#164234", "#2D6A4F", "#52B788"],
-        borderRadius: 8
+        backgroundColor: ["#184232", "#3B6E59", "#6B8F7E"],
+        borderRadius: 3,
+        maxBarThickness: 48
       }]
     },
     options: {
       responsive: true,
       plugins: { legend: { display: false } },
-      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { color: "#47544D", font: { size: 12 } }
+        },
+        y: {
+          beginAtZero: true,
+          grid: { color: "#E2DFD7" },
+          ticks: { precision: 0, color: "#6B7871", font: { size: 11 } }
+        }
+      }
     }
   });
 }
@@ -116,54 +137,51 @@ document.getElementById("volLogoutBtn").addEventListener("click", async () => {
     await Api.logout();
     window.location.assign("index.html");
   } catch (error) {
-    document.getElementById("volunteer-status").textContent = error.message;
+    setVolunteerStatus(error.message, true);
   }
 });
 
 document.getElementById("qrCheckInForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const status = document.getElementById("volunteer-status");
   try {
     await Api.post("/api/volunteer/check-in", {
       code: document.getElementById("checkInCodeInput").value.trim()
     });
     await refreshVolunteerDashboard();
-    status.textContent = "Attendance recorded successfully.";
+    setVolunteerStatus("Attendance recorded successfully.", false);
     event.currentTarget.reset();
   } catch (error) {
-    status.textContent = error.message;
+    setVolunteerStatus(error.message, true);
   }
 });
 
 document.getElementById("downloadCertBtn").addEventListener("click", () => {
   const attended = attendanceRecords.filter((record) => record.status === "Present");
   if (!attended.length) {
-    document.getElementById("volunteer-status").textContent =
-      "A certificate is available after an attendance record is confirmed.";
+    setVolunteerStatus("A certificate is available after an attendance record is confirmed.", true);
     return;
   }
   if (!window.jspdf || typeof window.jspdf.jsPDF !== "function") {
-    document.getElementById("volunteer-status").textContent =
-      "The certificate generator could not be loaded. Check your connection and reload.";
+    setVolunteerStatus("The certificate generator could not be loaded. Check your connection and reload.", true);
     return;
   }
 
   const { jsPDF } = window.jspdf;
   const documentPdf = new jsPDF({ orientation: "landscape" });
-  documentPdf.setDrawColor(22, 66, 52);
+  documentPdf.setDrawColor(24, 66, 50);
   documentPdf.setLineWidth(3);
   documentPdf.rect(12, 12, 273, 186);
   documentPdf.setFontSize(26);
-  documentPdf.setTextColor(22, 66, 52);
+  documentPdf.setTextColor(24, 66, 50);
   documentPdf.text("CERTIFICATE OF VOLUNTEER CONTRIBUTION", 148.5, 45, { align: "center" });
   documentPdf.setFontSize(14);
-  documentPdf.setTextColor(75, 85, 99);
+  documentPdf.setTextColor(71, 84, 77);
   documentPdf.text("Presented to", 148.5, 68, { align: "center" });
   documentPdf.setFontSize(24);
-  documentPdf.setTextColor(17, 34, 27);
+  documentPdf.setTextColor(20, 30, 25);
   documentPdf.text(currentVolunteer.name, 148.5, 86, { align: "center" });
   documentPdf.setFontSize(12);
-  documentPdf.setTextColor(75, 85, 99);
+  documentPdf.setTextColor(71, 84, 77);
   const eventLines = attended.map((record) => `${record.event} (${record.hours} hours)`).join("; ");
   documentPdf.text(eventLines, 148.5, 112, { align: "center", maxWidth: 230 });
   documentPdf.text(`Issued on: ${new Date().toLocaleDateString()}`, 40, 172);
@@ -181,6 +199,6 @@ window.addEventListener("DOMContentLoaded", async () => {
     if (session.csrfToken) Api.setCsrfToken(session.csrfToken);
     await refreshVolunteerDashboard();
   } catch (error) {
-    document.getElementById("volunteer-status").textContent = error.message;
+    setVolunteerStatus(error.message, true);
   }
 });
