@@ -1,29 +1,34 @@
 :root {
-  /* Palette — Restrained Civic & Editorial Tokens */
-  --bg-canvas: #F7F6F2;
+  /* Palette — Editorial Pine & Burnished Brass */
+  --bg-canvas: #F6F4EF;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #EFECE5;
+  --bg-subtle: #ECE8DF;
 
-  --ink-primary: #141E19;
-  --ink-secondary: #47544D;
-  --ink-muted: #6B7871;
+  --ink-primary: #121815;
+  --ink-secondary: #48534D;
+  --ink-muted: #707A74;
 
-  --brand-primary: #184232;
-  --brand-hover: #102E22;
-  --brand-tint: #E8F0EC;
-  --brand-border: #BDD4C9;
+  --brand-primary: #153B2E;
+  --brand-hover: #0D281F;
+  --brand-tint: #E6EFEA;
+  --brand-border: #B6C9BE;
 
-  --border-subtle: #E2DFD7;
-  --border-strong: #C7C3B8;
+  --accent-brass: #9C6B2F;
+  --accent-brass-ink: #7A511D;
+  --accent-brass-tint: #F8F2E8;
+  --accent-brass-border: #E0CFAF;
+
+  --border-subtle: #DFDCD3;
+  --border-strong: #C5C0B4;
 
   /* Semantic Status */
-  --status-verified-bg: #E8F0EC;
-  --status-verified-ink: #184232;
-  --status-verified-border: #BDD4C9;
+  --status-verified-bg: #E6EFEA;
+  --status-verified-ink: #153B2E;
+  --status-verified-border: #B6C9BE;
 
-  --status-pending-bg: #FBF3E4;
-  --status-pending-ink: #7C4A03;
-  --status-pending-border: #E9D4AA;
+  --status-pending-bg: #F8F2E8;
+  --status-pending-ink: #7A511D;
+  --status-pending-border: #E0CFAF;
 
   --status-rejected-bg: #FCEEEE;
   --status-rejected-ink: #8B1E1E;
@@ -216,7 +221,7 @@ body {
 .hh-textarea:focus {
   outline: none;
   border-color: var(--brand-primary);
-  box-shadow: 0 0 0 2px rgba(24, 66, 50, 0.14);
+  box-shadow: 0 0 0 2px rgba(21, 59, 46, 0.14);
 }
 
 /* Cards & Surfaces */
@@ -235,7 +240,7 @@ body {
 
 .hh-card-interactive:hover {
   border-color: var(--brand-primary);
-  background-color: #FCFBF9;
+  background-color: #FCFBF8;
 }
 
 /* Badges & Status Tags */
@@ -270,6 +275,12 @@ body {
   background-color: var(--status-rejected-bg);
   color: var(--status-rejected-ink);
   border-color: var(--status-rejected-border);
+}
+
+.hh-badge-brass {
+  background-color: var(--accent-brass-tint);
+  color: var(--accent-brass-ink);
+  border-color: var(--accent-brass-border);
 }
 
 /* Tables */
@@ -314,19 +325,19 @@ body {
 }
 
 .hh-table tbody tr:hover {
-  background-color: #FAF9F5;
+  background-color: #FAF8F3;
 }
 
 /* Modals (Solid scrim, crisp borders, no blur) */
 .hh-modal-backdrop {
-  background-color: rgba(20, 30, 25, 0.58);
+  background-color: rgba(18, 24, 21, 0.58);
 }
 
 .hh-modal-panel {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
-  box-shadow: 0 12px 32px rgba(20, 30, 25, 0.14);
+  box-shadow: 0 12px 32px rgba(18, 24, 21, 0.14);
 }
 
 /* Scrollbar */

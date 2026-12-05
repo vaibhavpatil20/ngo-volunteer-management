@@ -9,7 +9,7 @@ function setVolunteerStatus(message, isError = true) {
   if (!message) return;
   status.className = isError
     ? "text-sm font-medium px-4 py-2.5 rounded border border-[#EABDBD] bg-[#FCEEEE] text-[#8B1E1E]"
-    : "text-sm font-medium px-4 py-2.5 rounded border border-[#BDD4C9] bg-[#E8F0EC] text-[#184232]";
+    : "text-sm font-medium px-4 py-2.5 rounded border border-[#B6C9BE] bg-[#E6EFEA] text-[#153B2E]";
 }
 
 function renderVolunteerProfile() {
@@ -24,19 +24,19 @@ function renderVolunteerProfile() {
   ];
   fields.forEach(([label, value]) => {
     const row = document.createElement("div");
-    row.className = "flex justify-between gap-4 py-2 border-b border-[#E2DFD7] text-sm";
+    row.className = "flex justify-between gap-4 py-2 border-b border-[#DFDCD3] text-sm";
     const labelElement = document.createElement("span");
-    labelElement.className = "text-[#6B7871]";
+    labelElement.className = "text-[#707A74]";
     labelElement.textContent = label;
     const valueElement = document.createElement("span");
-    valueElement.className = "text-right font-medium text-[#141E19]";
+    valueElement.className = "text-right font-medium text-[#121815]";
     valueElement.textContent = value;
     row.append(labelElement, valueElement);
     container.appendChild(row);
   });
 
   const skillLabel = document.createElement("span");
-  skillLabel.className = "block text-[11px] font-semibold uppercase tracking-wider text-[#6B7871] mt-4 mb-2";
+  skillLabel.className = "block text-[11px] font-semibold uppercase tracking-wider text-[#707A74] mt-4 mb-2";
   skillLabel.textContent = "Skills";
   container.appendChild(skillLabel);
 
@@ -50,7 +50,7 @@ function renderVolunteerProfile() {
   });
   if (!currentVolunteer.skills.length) {
     skills.textContent = "No skills added yet.";
-    skills.className = "text-xs text-[#6B7871]";
+    skills.className = "text-xs text-[#707A74]";
   }
   container.appendChild(skills);
 
@@ -65,7 +65,7 @@ function renderVolunteerAttendance() {
   const tbody = document.getElementById("myAttendanceTableBody");
   tbody.replaceChildren();
   if (!attendanceRecords.length) {
-    tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-sm text-[#6B7871]">No attendance logs recorded yet. Apply for an opportunity and check in using its event code.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-sm text-[#707A74]">No attendance logs recorded yet. Apply for an opportunity and check in using its event code.</td></tr>';
     return;
   }
 
@@ -73,10 +73,10 @@ function renderVolunteerAttendance() {
     const row = document.createElement("tr");
     const statusClass = record.status === "Present" ? "hh-badge-verified" : "hh-badge-rejected";
     row.innerHTML = `
-      <td class="font-semibold text-[#141E19]">${Api.escapeHtml(record.event)}</td>
+      <td class="font-semibold text-[#121815]">${Api.escapeHtml(record.event)}</td>
       <td><span class="hh-badge ${statusClass}">${Api.escapeHtml(record.status)}</span></td>
-      <td class="text-[#47544D]">${Api.escapeHtml(record.update_note || "—")}</td>
-      <td class="text-xs text-[#6B7871] tabular-nums whitespace-nowrap">${Api.escapeHtml(new Date(record.attended_at).toLocaleString())}</td>`;
+      <td class="text-[#48534D]">${Api.escapeHtml(record.update_note || "—")}</td>
+      <td class="text-xs text-[#707A74] tabular-nums whitespace-nowrap">${Api.escapeHtml(new Date(record.attended_at).toLocaleString())}</td>`;
     tbody.appendChild(row);
   });
 }
@@ -84,7 +84,7 @@ function renderVolunteerAttendance() {
 function renderVolunteerChart() {
   const canvas = document.getElementById("activityChart");
   if (typeof Chart !== "function") {
-    canvas.insertAdjacentHTML("afterend", '<p role="status" class="text-sm text-[#6B7871]">The activity chart could not be loaded.</p>');
+    canvas.insertAdjacentHTML("afterend", '<p role="status" class="text-sm text-[#707A74]">The activity chart could not be loaded.</p>');
     return;
   }
   if (activityChart) activityChart.destroy();
@@ -100,7 +100,7 @@ function renderVolunteerChart() {
       datasets: [{
         label: "Verified volunteer hours",
         data: Array.from(totals.values()),
-        backgroundColor: ["#184232", "#3B6E59", "#6B8F7E"],
+        backgroundColor: ["#153B2E", "#2D5A49", "#9C6B2F"],
         borderRadius: 3,
         maxBarThickness: 48
       }]
@@ -111,12 +111,12 @@ function renderVolunteerChart() {
       scales: {
         x: {
           grid: { display: false },
-          ticks: { color: "#47544D", font: { size: 12 } }
+          ticks: { color: "#48534D", font: { size: 12 } }
         },
         y: {
           beginAtZero: true,
-          grid: { color: "#E2DFD7" },
-          ticks: { precision: 0, color: "#6B7871", font: { size: 11 } }
+          grid: { color: "#DFDCD3" },
+          ticks: { precision: 0, color: "#707A74", font: { size: 11 } }
         }
       }
     }
@@ -168,20 +168,23 @@ document.getElementById("downloadCertBtn").addEventListener("click", () => {
 
   const { jsPDF } = window.jspdf;
   const documentPdf = new jsPDF({ orientation: "landscape" });
-  documentPdf.setDrawColor(24, 66, 50);
+  documentPdf.setDrawColor(21, 59, 46);
   documentPdf.setLineWidth(3);
   documentPdf.rect(12, 12, 273, 186);
+  documentPdf.setDrawColor(156, 107, 47);
+  documentPdf.setLineWidth(0.75);
+  documentPdf.rect(16, 16, 265, 178);
   documentPdf.setFontSize(26);
-  documentPdf.setTextColor(24, 66, 50);
+  documentPdf.setTextColor(21, 59, 46);
   documentPdf.text("CERTIFICATE OF VOLUNTEER CONTRIBUTION", 148.5, 45, { align: "center" });
   documentPdf.setFontSize(14);
-  documentPdf.setTextColor(71, 84, 77);
+  documentPdf.setTextColor(72, 83, 77);
   documentPdf.text("Presented to", 148.5, 68, { align: "center" });
   documentPdf.setFontSize(24);
-  documentPdf.setTextColor(20, 30, 25);
+  documentPdf.setTextColor(18, 24, 21);
   documentPdf.text(currentVolunteer.name, 148.5, 86, { align: "center" });
   documentPdf.setFontSize(12);
-  documentPdf.setTextColor(71, 84, 77);
+  documentPdf.setTextColor(72, 83, 77);
   const eventLines = attended.map((record) => `${record.event} (${record.hours} hours)`).join("; ");
   documentPdf.text(eventLines, 148.5, 112, { align: "center", maxWidth: 230 });
   documentPdf.text(`Issued on: ${new Date().toLocaleDateString()}`, 40, 172);
