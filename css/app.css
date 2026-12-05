@@ -72,7 +72,7 @@ body {
   outline-offset: 2px;
 }
 
-[aria-hidden="true"] {
+[role="dialog"][aria-hidden="true"] {
   visibility: hidden;
 }
 
