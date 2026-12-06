@@ -190,9 +190,26 @@ function resetFilters() {
   filterByCategory("All");
 }
 
+function setActiveSidebarNav(section) {
+  const navHome = document.getElementById("nav-home");
+  const navExplore = document.getElementById("nav-explore");
+  const overview = document.getElementById("home-overview");
+  const isHome = section === "home";
+  if (navHome) navHome.classList.toggle("is-active", isHome);
+  if (navExplore) navExplore.classList.toggle("is-active", !isHome);
+  if (overview) overview.classList.toggle("hidden", !isHome);
+}
+
+function focusExploreSection(event) {
+  if (event) event.preventDefault();
+  setActiveSidebarNav("explore");
+  scrollToOpportunities();
+}
+
 function resetToHome(event) {
   if (event) event.preventDefault();
   resetFilters();
+  setActiveSidebarNav("home");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 

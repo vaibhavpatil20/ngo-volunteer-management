@@ -10,7 +10,7 @@
   --ink-muted: #707D7F;
 
   --brand-primary: #0F6976;
-  --brand-hover: #0B4F59;
+  --brand-hover: #3a7a84;
   --brand-tint: #E6F2F4;
   --brand-border: #B3D5DA;
 
@@ -59,6 +59,7 @@ body {
 
 [role="dialog"][aria-hidden="true"] {
   visibility: hidden;
+  pointer-events: none;
 }
 
 /* App Shell Layout */
@@ -73,7 +74,6 @@ body {
   flex-shrink: 0;
   background-color: var(--bg-surface);
   border-right: 1px solid var(--border-subtle);
-  display: flex;
   flex-direction: column;
   justify-content: space-between;
   transition: width 180ms ease;
@@ -93,9 +93,12 @@ body {
   padding-right: 0.75rem;
 }
 
+.hh-nav-item:not(.hidden) {
+  display: flex;
+}
+
 .hh-nav-item {
   width: 100%;
-  display: flex;
   align-items: center;
   gap: 0.75rem;
   padding: 0.625rem 0.9rem;
@@ -146,8 +149,11 @@ body {
 }
 
 /* Buttons */
-.hh-btn {
+.hh-btn:not(.hidden) {
   display: inline-flex;
+}
+
+.hh-btn {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;

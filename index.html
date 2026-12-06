@@ -40,7 +40,7 @@
             <span class="sidebar-label">Home</span>
           </a>
 
-          <a href="#opportunities-section" id="nav-explore" class="hh-nav-item is-active">
+          <a href="#opportunities-section" id="nav-explore" onclick="focusExploreSection(event)" class="hh-nav-item is-active">
             <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="9"/>
               <path stroke-linecap="round" stroke-linejoin="round" d="M14.8 9.2l-1.9 4.7-4.7 1.9 1.9-4.7 4.7-1.9z"/>
@@ -174,6 +174,21 @@
 
       <!-- Main Content Container -->
       <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-5xl w-full mx-auto space-y-6">
+
+        <!-- Home Overview Banner (Visible on Home view) -->
+        <section id="home-overview" class="hidden hh-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="hh-badge hh-badge-verified mb-2">Hands Of Hope Network</span>
+            <h2 class="text-lg sm:text-xl font-bold text-[#142022]">Together for a Better Tomorrow</h2>
+            <p class="text-sm text-[#4B585A] mt-1 max-w-xl">
+              Connect with verified NGOs, track your confirmed volunteer hours, and join upcoming local drives.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="focusExploreSection()" class="hh-btn hh-btn-primary hh-btn-sm">Browse Drives</button>
+            <button type="button" onclick="openNgoModal('register')" class="hh-btn hh-btn-secondary hh-btn-sm">Register NGO</button>
+          </div>
+        </section>
 
         <!-- Compact Platform Stats Strip -->
         <section id="impact-about" class="bg-white border border-[#E3E8E8] rounded-xl">
