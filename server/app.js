@@ -391,13 +391,16 @@ function createApp({ db, root, uploadsDir }) {
   });
 
   app.get("/api/verified-ngos", (_req, res) => {
+    const now = new Date().toISOString();
     const ngos = db.prepare(`
-      SELECT u.name, a.city, a.submitted_at
+      SELECT u.name, a.city, a.submitted_at AS submittedAt, a.reviewed_at AS reviewedAt,
+        (SELECT COUNT(*) FROM opportunities o
+         WHERE o.owner_user_id = u.id AND o.status = 'Published' AND o.start_at > ?) AS activeDrives
       FROM ngo_applications a
       JOIN users u ON u.id = a.user_id
       WHERE a.status = 'Verified'
       ORDER BY u.name COLLATE NOCASE
-    `).all();
+    `).all(now);
     res.json({ ngos });
   });
 

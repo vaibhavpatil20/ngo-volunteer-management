@@ -181,6 +181,14 @@ test("NGO document review gates publishing and document access is  for super-adm
     })
   });
   assert.equal(published.response.status, 201);
+
+  const directory = await request("/api/verified-ngos");
+  assert.equal(directory.response.status, 200);
+  assert.equal(directory.payload.ngos.length, 1);
+  assert.equal(directory.payload.ngos[0].name, "Example Community Trust");
+  assert.equal(directory.payload.ngos[0].city, "Bengaluru");
+  assert.equal(directory.payload.ngos[0].activeDrives, 1);
+  assert.ok(directory.payload.ngos[0].reviewedAt);
 });
 
 test("uploaded file signatures and session CSRF tokens are checked", async () => {

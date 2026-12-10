@@ -62,7 +62,7 @@
             <span class="sidebar-label">Saved Opportunities</span>
           </button>
 
-          <button type="button" onclick="openVerifiedNgosModal()" class="hh-nav-item">
+          <button type="button" id="nav-verified-ngos" onclick="openVerifiedDirectory()" class="hh-nav-item">
             <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
             </svg>
@@ -164,10 +164,10 @@
       <!-- Mobile Dropdown Navigation -->
       <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-[#E3E8E8] px-4 py-3 space-y-1">
         <a href="#impact-about" onclick="resetToHome(event); toggleMobileMenu()" class="block px-3 py-2 rounded-full text-sm font-medium text-[#4B585A] hover:bg-[#EFF3F4]">Home</a>
-        <a href="#opportunities-section" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-full text-sm font-semibold bg-[#0F6976] text-white">Explore Opportunities</a>
+        <a href="#opportunities-section" onclick="focusExploreSection(event); toggleMobileMenu()" class="block px-3 py-2 rounded-full text-sm font-semibold bg-[#0F6976] text-white">Explore Opportunities</a>
         <button type="button" onclick="toggleMobileMenu(); openVolunteerDashboardLogin()" class="w-full text-left px-3 py-2 rounded-full text-sm font-medium text-[#4B585A] hover:bg-[#EFF3F4]">My Applications</button>
         <button type="button" onclick="toggleMobileMenu(); openDashboardDrawer()" class="w-full text-left px-3 py-2 rounded-full text-sm font-medium text-[#4B585A] hover:bg-[#EFF3F4]">Saved Opportunities</button>
-        <button type="button" onclick="toggleMobileMenu(); openVerifiedNgosModal()" class="w-full text-left px-3 py-2 rounded-full text-sm font-medium text-[#4B585A] hover:bg-[#EFF3F4]">Verified NGOs</button>
+        <button type="button" onclick="toggleMobileMenu(); openVerifiedDirectory()" class="w-full text-left px-3 py-2 rounded-full text-sm font-medium text-[#4B585A] hover:bg-[#EFF3F4]">Verified NGOs</button>
         <button type="button" onclick="toggleMobileMenu(); openNgoModal('register')" class="w-full text-left px-3 py-2 rounded-full text-sm font-medium text-[#4B585A] hover:bg-[#EFF3F4]">NGO Portal</button>
         <a href="superadmin.html" class="block px-3 py-2 rounded-full text-sm font-semibold text-[#0F6976] hover:bg-[#EFF3F4]">Verification Portal</a>
       </div>
@@ -269,12 +269,50 @@
 
         </section>
 
+        <!-- Verified NGO Directory Section (Full-Workspace View) -->
+        <section id="verified-directory-section" class="hidden space-y-5" aria-labelledby="verified-ngos-title">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="hh-badge hh-badge-verified mb-2">Verified Partner Network</span>
+              <h1 id="verified-ngos-title" class="text-[22px] sm:text-[24px] font-bold text-[#142022] tracking-tight">Verified NGO Directory</h1>
+              <p class="text-sm text-[#707D7F] mt-0.5">Organisations whose 12A/80G registration documents have been reviewed and approved</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onclick="focusExploreSection()" class="hh-btn hh-btn-secondary hh-btn-sm">
+                &larr; Explore Opportunities
+              </button>
+              <button type="button" onclick="openNgoModal('register')" class="hh-btn hh-btn-primary hh-btn-sm">
+                + Register NGO
+              </button>
+            </div>
+          </div>
+
+          <!-- Directory Search & City Filter Bar -->
+          <div class="hh-card p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="relative flex-1 max-w-md">
+                <svg class="w-4 h-4 text-[#707D7F] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input id="directory-search-input" type="text" aria-label="Search verified NGOs" oninput="handleDirectorySearch(this.value)" placeholder="Search partners by name or city..." class="hh-search-pill" />
+              </div>
+              <p id="directory-summary" class="text-xs font-medium text-[#707D7F] tabular-nums">Loading verified partners…</p>
+            </div>
+            <div id="directory-city-filters" class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter partners by city"></div>
+          </div>
+
+          <!-- Partner Cards Grid -->
+          <div id="verified-ngo-list" aria-live="polite" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Populated dynamically by js/home.js -->
+          </div>
+        </section>
+
         <!-- Minimal Footer -->
         <footer id="footer-contact" class="pt-6 border-t border-[#E3E8E8] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#707D7F]">
           <p>&copy; 2026 Hands Of Hope &mdash; Civic Volunteer &amp; NGO Directory</p>
           <div class="flex flex-wrap items-center gap-4">
             <button type="button" onclick="openNgoModal('register')" class="hover:text-[#0F6976]">Register NGO</button>
-            <button type="button" onclick="openVerifiedNgosModal()" class="hover:text-[#0F6976]">Verified Directory</button>
+            <button type="button" onclick="openVerifiedDirectory()" class="hover:text-[#0F6976]">Verified Directory</button>
             <a href="superadmin.html" class="font-semibold text-[#0F6976] hover:underline">Verification Portal</a>
           </div>
         </footer>
@@ -482,22 +520,6 @@
         <p id="auth-error" role="alert" aria-live="polite" class="text-sm text-[#991B1B]"></p>
       </form>
       <button type="button" id="auth-mode-toggle" onclick="toggleAuthMode()" class="mt-4 text-xs font-semibold text-[#0F6976] hover:underline">Already have an account? Sign in</button>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 4: VERIFIED NGO DIRECTORY ==================== -->
-  <div id="verified-ngos-modal" role="dialog" aria-modal="true" aria-labelledby="verified-ngos-title" aria-hidden="true" class="fixed inset-0 z-50 hidden items-center justify-center hh-modal-backdrop p-4">
-    <div class="hh-modal-panel max-w-2xl w-full p-6 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-4 border-b border-[#E3E8E8]">
-        <div>
-          <h3 id="verified-ngos-title" class="text-lg font-bold text-[#142022]">Verified NGO Partners</h3>
-          <p class="text-xs text-[#707D7F] mt-0.5">Organisations whose 12A/80G registration documents have been approved</p>
-        </div>
-        <button type="button" aria-label="Close directory dialog" onclick="closeModal('verified-ngos-modal')" class="w-8 h-8 rounded-full text-[#4B585A] hover:bg-[#EFF3F4] flex items-center justify-center">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div id="verified-ngo-list" aria-live="polite" class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-[#4B585A]">Loading verified partners…</div>
     </div>
   </div>
 

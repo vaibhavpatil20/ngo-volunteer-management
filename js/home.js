@@ -10,6 +10,9 @@ let currentUser = null;
 let authMode = "login";
 let selectedAuthRole = "volunteer";
 let lastFocusedElement = null;
+let verifiedNgos = [];
+let directorySearchQuery = "";
+let selectedDirectoryCity = "All";
 
 const categoryStyles = {
   "Tree Plantation": ["bg-[#E6F4EE]", "text-[#0F6042]", "border-[#B8DEC9]"],
@@ -193,11 +196,24 @@ function resetFilters() {
 function setActiveSidebarNav(section) {
   const navHome = document.getElementById("nav-home");
   const navExplore = document.getElementById("nav-explore");
+  const navDirectory = document.getElementById("nav-verified-ngos");
   const overview = document.getElementById("home-overview");
+  const stats = document.getElementById("impact-about");
+  const opportunitiesSection = document.getElementById("opportunities-section");
+  const directorySection = document.getElementById("verified-directory-section");
+
   const isHome = section === "home";
+  const isDirectory = section === "directory";
+  const isExplore = section === "explore";
+
   if (navHome) navHome.classList.toggle("is-active", isHome);
-  if (navExplore) navExplore.classList.toggle("is-active", !isHome);
+  if (navExplore) navExplore.classList.toggle("is-active", isExplore);
+  if (navDirectory) navDirectory.classList.toggle("is-active", isDirectory);
+
   if (overview) overview.classList.toggle("hidden", !isHome);
+  if (stats) stats.classList.toggle("hidden", isDirectory);
+  if (opportunitiesSection) opportunitiesSection.classList.toggle("hidden", isDirectory);
+  if (directorySection) directorySection.classList.toggle("hidden", !isDirectory);
 }
 
 function focusExploreSection(event) {
@@ -216,6 +232,7 @@ function resetToHome(event) {
 function handleSearchInput(value) {
   searchQuery = value;
   currentPage = 1;
+  if (value.trim()) setActiveSidebarNav("explore");
   renderOpportunities();
 }
 
@@ -549,36 +566,177 @@ function updateDashboardCounts() {
     : '<p class="text-xs text-[#707D7F]">Save opportunities to find them here.</p>';
 }
 
-async function openVerifiedNgosModal() {
-  openModal("verified-ngos-modal");
+function getNgoInitials(name) {
+  const words = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return "N";
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
+}
+
+function formatPartnerDate(isoDate) {
+  if (!isoDate) return "";
+  const parsed = new Date(isoDate);
+  if (!Number.isFinite(parsed.getTime())) return "";
+  return new Intl.DateTimeFormat("en-IN", {
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata"
+  }).format(parsed);
+}
+
+function renderDirectoryCityFilters() {
+  const bar = document.getElementById("directory-city-filters");
+  if (!bar) return;
+
+  const cities = Array.from(new Set(verifiedNgos.map((ngo) => ngo.city).filter(Boolean)))
+    .sort((a, b) => a.localeCompare(b));
+  const allCities = ["All", ...cities];
+
+  bar.innerHTML = allCities.map((city) => {
+    const active = selectedDirectoryCity === city;
+    const classes = active
+      ? "px-3.5 py-1 rounded-full text-xs font-semibold bg-white text-[#0F6976] border border-[#0F6976] transition-colors"
+      : "px-3.5 py-1 rounded-full text-xs font-medium bg-[#EFF3F4] text-[#4B585A] border border-transparent hover:border-[#CBD3D4] transition-colors";
+    return `<button type="button" data-dir-city="${Api.escapeHtml(city)}" aria-pressed="${active}" class="${classes}">${Api.escapeHtml(city === "All" ? "All Cities" : city)}</button>`;
+  }).join("");
+}
+
+function renderVerifiedDirectory() {
   const list = document.getElementById("verified-ngo-list");
-  list.textContent = "Loading verified partners…";
+  const summary = document.getElementById("directory-summary");
+  if (!list) return;
+
+  renderDirectoryCityFilters();
+
+  const query = directorySearchQuery.trim().toLowerCase();
+  const filtered = verifiedNgos.filter((ngo) => {
+    const cityMatches = selectedDirectoryCity === "All" || ngo.city === selectedDirectoryCity;
+    const searchMatches = !query ||
+      ngo.name.toLowerCase().includes(query) ||
+      ngo.city.toLowerCase().includes(query);
+    return cityMatches && searchMatches;
+  });
+
+  if (summary) {
+    const cityCount = new Set(verifiedNgos.map((ngo) => ngo.city).filter(Boolean)).size;
+    summary.textContent = verifiedNgos.length
+      ? `${filtered.length} of ${verifiedNgos.length} verified partner${verifiedNgos.length === 1 ? "" : "s"} across ${cityCount} ${cityCount === 1 ? "city" : "cities"}`
+      : "0 verified partners";
+  }
+
+  if (!verifiedNgos.length) {
+    list.innerHTML = `
+      <div class="col-span-full hh-card p-10 text-center">
+        <p class="text-base font-bold text-[#142022]">No verified NGO partners yet</p>
+        <p class="text-sm text-[#707D7F] mt-1">Organisations appear here once their 12A/80G registration documents are approved.</p>
+        <button type="button" onclick="openNgoModal('register')" class="mt-4 hh-btn hh-btn-primary hh-btn-sm">Register an NGO</button>
+      </div>`;
+    return;
+  }
+
+  if (!filtered.length) {
+    list.innerHTML = `
+      <div class="col-span-full hh-card p-10 text-center">
+        <p class="text-base font-bold text-[#142022]">No matching partners found</p>
+        <p class="text-sm text-[#707D7F] mt-1">Try adjusting your search or city filter.</p>
+        <button type="button" onclick="resetDirectoryFilters()" class="mt-4 hh-btn hh-btn-secondary hh-btn-sm">Reset Filters</button>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map((ngo) => {
+    const initials = Api.escapeHtml(getNgoInitials(ngo.name));
+    const safeName = Api.escapeHtml(ngo.name);
+    const safeCity = Api.escapeHtml(ngo.city);
+    const drives = Number(ngo.activeDrives || 0);
+    const since = formatPartnerDate(ngo.reviewedAt || ngo.submittedAt);
+
+    return `
+      <article class="hh-card p-5 flex flex-col justify-between gap-4 hover:border-[#B3D5DA] transition-colors">
+        <div class="space-y-3.5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-[#E6F2F4] border border-[#B3D5DA] text-[#0F6976] font-bold text-sm flex items-center justify-center shrink-0">
+                ${initials}
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-[15px] font-bold text-[#142022] leading-snug truncate" title="${safeName}">${safeName}</h3>
+                <p class="mt-0.5 inline-flex items-center gap-1 text-xs text-[#707D7F]">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                  <span class="truncate">${safeCity}</span>
+                </p>
+              </div>
+            </div>
+            <span class="hh-badge hh-badge-verified shrink-0">&#10003; Verified</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="hh-tag tabular-nums">${drives} active ${drives === 1 ? "drive" : "drives"}</span>
+            ${since ? `<span class="hh-tag">Since ${Api.escapeHtml(since)}</span>` : ""}
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-[#E3E8E8] flex items-center justify-between gap-2">
+          <span class="text-[11px] font-medium text-[#707D7F]">12A / 80G Verified</span>
+          ${drives > 0
+            ? `<button type="button" data-ngo-drives="${safeName}" class="text-xs font-semibold text-[#0F6976] hover:underline">View Drives &rarr;</button>`
+            : '<span class="text-xs text-[#707D7F]">No upcoming drives</span>'}
+        </div>
+      </article>`;
+  }).join("");
+}
+
+function handleDirectorySearch(value) {
+  directorySearchQuery = value;
+  renderVerifiedDirectory();
+}
+
+function resetDirectoryFilters() {
+  directorySearchQuery = "";
+  selectedDirectoryCity = "All";
+  const input = document.getElementById("directory-search-input");
+  if (input) input.value = "";
+  renderVerifiedDirectory();
+}
+
+function viewNgoDrives(ngoName) {
+  selectedCategory = "All";
+  searchQuery = ngoName;
+  showAllOpportunities = true;
+  currentPage = 1;
+  const searchInput = document.getElementById("global-search-input");
+  if (searchInput) searchInput.value = ngoName;
+  document.getElementById("view-all-text").textContent = "Show Paged";
+  setActiveSidebarNav("explore");
+  filterByCategory("All");
+  scrollToOpportunities();
+}
+
+async function openVerifiedDirectory() {
+  setActiveSidebarNav("directory");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  const list = document.getElementById("verified-ngo-list");
+  const summary = document.getElementById("directory-summary");
+  if (summary) summary.textContent = "Loading verified partners…";
+  if (list) {
+    list.innerHTML = '<div class="col-span-full hh-card p-8 text-center text-sm text-[#707D7F]">Loading verified partners…</div>';
+  }
   try {
     const result = await Api.get("/api/verified-ngos");
-    list.replaceChildren();
-    if (!result.ngos.length) {
-      list.textContent = "There are no verified NGO partners yet.";
-      return;
-    }
-    result.ngos.forEach((ngo) => {
-      const card = document.createElement("article");
-      card.className = "p-4 rounded-xl bg-[#F4F8F8] border border-[#E3E8E8]";
-      const name = document.createElement("h4");
-      name.className = "font-semibold text-[#142022]";
-      name.textContent = ngo.name;
-      const city = document.createElement("p");
-      city.className = "text-xs text-[#4B585A] mt-1";
-      city.textContent = ngo.city;
-      const verified = document.createElement("span");
-      verified.className = "hh-badge hh-badge-verified mt-2.5";
-      verified.textContent = "✓ Verified partner";
-      card.append(name, city, verified);
-      list.appendChild(card);
-    });
+    verifiedNgos = result.ngos || [];
+    renderVerifiedDirectory();
   } catch (error) {
-    list.textContent = error.message;
+    if (summary) summary.textContent = "Could not load directory";
+    if (list) {
+      list.innerHTML = `<div class="col-span-full hh-card p-8 text-center text-sm text-[#991B1B]">${Api.escapeHtml(error.message)}</div>`;
+    }
   }
 }
+
+const openVerifiedNgosModal = openVerifiedDirectory;
 
 function toggleMobileMenu() {
   const menu = document.getElementById("mobile-menu");
@@ -655,6 +813,19 @@ document.getElementById("dash-saved-list").addEventListener("click", (event) => 
   if (!button) return;
   closeModal("dashboard-drawer");
   openApplyModal(button.dataset.savedId);
+});
+
+document.getElementById("directory-city-filters").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-dir-city]");
+  if (!button) return;
+  selectedDirectoryCity = button.dataset.dirCity;
+  renderVerifiedDirectory();
+});
+
+document.getElementById("verified-ngo-list").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-ngo-drives]");
+  if (!button) return;
+  viewNgoDrives(button.dataset.ngoDrives);
 });
 
 document.querySelectorAll(".fixed[role='dialog'], #dashboard-drawer").forEach((modal) => {
